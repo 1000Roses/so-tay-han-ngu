@@ -7,3 +7,5 @@ Cần có mạng để tải font chữ và thư viện vẽ nét chữ (hanzi-w
 
 - `data.js` / `data.json`: bài khóa, từ vựng, thông tin từng chữ
 - `strokes.js` / `strokes.json`: dữ liệu nét chữ (Make Me a Hanzi)
+
+Trang web: https://quaocuaso.cv (tự deploy từ nhánh main qua Vercel).
