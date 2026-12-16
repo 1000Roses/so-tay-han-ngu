@@ -12,45 +12,40 @@ const PROVIDERS = {
   openrouter: { base: 'https://openrouter.ai/api/v1',                           key: 'OPENROUTER_API_KEY',   label: 'OpenRouter' },
 };
 
-// Chuỗi model xếp theo TỐC ĐỘ (thời gian tới chữ đầu tiên, Artificial Analysis, đo ở mức suy luận cao nhất, 16/12/2026).
-// Khi chạy, server còn tự xếp lại theo tốc độ đo thực tế và tạm bỏ qua model vừa lỗi/hết lượt.
-// Nhà cung cấp nào chưa có key thì tự bỏ qua.
+// Chuỗi model xếp theo CHẤT LƯỢNG: Artificial Analysis Intelligence Index v5.0.2 (16/12/2026).
+// Điểm bằng nhau thì ưu tiên model của lab Trung Quốc (tiếng Trung tự nhiên hơn).
+// Model vừa lỗi/hết lượt thì tạm bỏ qua; nhà cung cấp nào chưa có key thì tự bỏ qua.
 const DEFAULT_CHAIN = [
-  { name: 'nemotron-3.5-super-vl', ttft: 10.3, provider: 'openrouter',  model: 'nvidia/nemotron-3.5-super-vl:free' },
-  { name: 'muse-ember-1.1',        ttft: 23.3, provider: 'tokenharbor', model: 'muse-ember-1.1:free' },
-  { name: 'muse-ember-1.1',        ttft: 23.3, provider: 'aihubmix',    model: 'muse-ember-1.1-free' },
-  { name: 'muse-ember-1.1',        ttft: 23.3, provider: 'openrouter',  model: 'meta/muse-ember-1.1:free' },
-  { name: 'deepseek-v4.1-flash',   ttft: 25.7, provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
-  { name: 'mimo-v2.6-flash',       ttft: 28.9, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-flash-free' },
-  { name: 'glm-latest',            ttft: 39.1, provider: 'aihubmix',    model: 'glm-latest-free' },
-  { name: 'glm-5.4',               ttft: 39.1, provider: 'aihubmix',    model: 'coding-glm-5.4-free' },
-  { name: 'mimo-v2.6-pro',         ttft: 40.9, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-pro-free' },
-  { name: 'deepseek-v4-pro',       ttft: 60.1, provider: 'dashscope',   model: 'deepseek-v4-pro' },
-  { name: 'minimax-m3.1-flash',    ttft: 67.9, provider: 'nvidia',      model: 'minimaxai/minimax-m3.1-flash' },
-  { name: 'qwen3.8-flash',         ttft: 68.7, provider: 'dashscope',   model: 'qwen3.8-flash' },
-  { name: 'glm-5.3-flash',         ttft: 106.5, provider: 'aihubmix',   model: 'coding-glm-5.3-flash-free' },
-  { name: 'glm-5.3-flash',         ttft: 106.5, provider: 'nvidia',     model: 'z-ai/glm-5.3-flash' },
+  { name: 'glm-5.4',               score: 41.7, provider: 'aihubmix',    model: 'coding-glm-5.4-free' },
+  { name: 'glm-latest',            score: null, provider: 'aihubmix',    model: 'glm-latest-free' },
+  { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
+  { name: 'muse-ember-1.1',        score: 41,   provider: 'tokenharbor', model: 'muse-ember-1.1:free' },
+  { name: 'muse-ember-1.1',        score: 41,   provider: 'aihubmix',    model: 'muse-ember-1.1-free' },
+  { name: 'muse-ember-1.1',        score: 41,   provider: 'openrouter',  model: 'meta/muse-ember-1.1:free' },
+  { name: 'mimo-v2.6-pro',         score: 29.9, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-pro-free' },
+  { name: 'minimax-m3.1-flash',    score: 29.1, provider: 'nvidia',      model: 'minimaxai/minimax-m3.1-flash' },
+  { name: 'qwen3.8-flash',         score: 28.5, provider: 'dashscope',   model: 'qwen3.8-flash' },
+  { name: 'glm-5.3-flash',         score: 27.7, provider: 'aihubmix',    model: 'coding-glm-5.3-flash-free' },
+  { name: 'glm-5.3-flash',         score: 27.7, provider: 'nvidia',      model: 'z-ai/glm-5.3-flash' },
+  { name: 'mimo-v2.6-flash',       score: 26.8, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-flash-free' },
+  { name: 'deepseek-v4-pro',       score: 23.1, provider: 'dashscope',   model: 'deepseek-v4-pro' },
+  { name: 'nemotron-3.5-super-vl', score: 13.6, provider: 'openrouter',  model: 'nvidia/nemotron-3.5-super-vl:free' },
 ];
 
-// Thống kê tốc độ thực tế trong instance: trung bình trượt thời gian phản hồi, và thời điểm được thử lại sau khi lỗi.
+// Trạng thái từng model trong instance: thời điểm được thử lại sau khi lỗi.
 const STATS = new Map();
 const sid = m => m.provider + '|' + m.model;
 function ordered() {
+  // Giữ nguyên thứ tự chất lượng; model đang bị tạm bỏ qua thì dời xuống cuối.
   const now = Date.now();
-  return chain().map((m, i) => {
-    const st = STATS.get(sid(m)) || {};
-    const est = st.ms ?? (m.ttft ? m.ttft * 1000 : 30000) + i; // chưa đo thì dùng số liệu tham khảo
-    return { m, est: (st.until && st.until > now) ? 1e9 + i : est };
-  }).sort((a, b) => a.est - b.est).map(x => x.m);
+  const c = chain();
+  return [...c.filter(m => !((STATS.get(sid(m)) || {}).until > now)), ...c.filter(m => (STATS.get(sid(m)) || {}).until > now)];
 }
 function record(m, ok, ms, status) {
   const st = STATS.get(sid(m)) || {};
-  if (ok) { st.ms = st.ms == null ? ms : Math.round(st.ms * 0.6 + ms * 0.4); st.until = 0; }
-  else {
-    // Hết lượt (429) thì nghỉ 10 phút, lỗi khác nghỉ 1 phút, quá thời gian thì tính là chậm
-    st.until = Date.now() + (status === 429 ? 600000 : status === 'timeout' ? 0 : 60000);
-    if (status === 'timeout') st.ms = Math.max(st.ms || 0, 30000);
-  }
+  if (ok) st.until = 0;
+  // Hết lượt (429) thì nghỉ 10 phút, quá thời gian nghỉ 2 phút, lỗi khác nghỉ 1 phút
+  else st.until = Date.now() + (status === 429 ? 600000 : status === 'timeout' ? 120000 : 60000);
   STATS.set(sid(m), st);
 }
 
@@ -231,7 +226,7 @@ export default async function handler(req, res) {
       record(m, true, ms);
       return res.status(200).json({
         ...sanitize(r.out),
-        model: { name: m.name, provider: (PROVIDERS[m.provider] || { label: m.provider }).label, ms },
+        model: { name: m.name, score: m.score, provider: (PROVIDERS[m.provider] || { label: m.provider }).label, ms },
       });
     } catch (e) {
       const to = e.name === 'AbortError';

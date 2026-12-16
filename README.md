@@ -7,7 +7,7 @@ Trang web: https://quaocuaso.cv (tự deploy từ nhánh main qua Vercel).
 ## Chatbot 小林
 
 - Code: `api/chat.js` (Vercel Function). Giao diện nằm trong `index.html`.
-- Gọi lần lượt các model miễn phí, xếp theo tốc độ phản hồi; server tự xếp lại theo tốc độ đo thực tế và tạm bỏ qua model vừa lỗi hoặc hết lượt. Thiếu key của nhà cung cấp nào thì bỏ qua nhà cung cấp đó.
+- Gọi lần lượt các model miễn phí, xếp theo chất lượng (Artificial Analysis Intelligence Index v5.0.2); model vừa lỗi hoặc hết lượt thì tạm bỏ qua. Thiếu key của nhà cung cấp nào thì bỏ qua nhà cung cấp đó.
 - Giới hạn 5 tin/giây cho mỗi người dùng.
 - Lịch sử 20 tin gần nhất và hồ sơ người dùng lưu trong trình duyệt (localStorage).
 
