@@ -773,7 +773,7 @@ function cbMsgHTML(m){
  return `<div class="cbm b"><div class="bb"><div class="zh">${tokHTML(toks,1)}</div>${unk&&m.pinyin?`<div class="cbpy">${esc(m.pinyin)}</div>`:''}${m.vi?`<div class="cbv">${esc(m.vi)}</div>`:''}</div>
   ${m.correction?`<div class="cbc">（${esc(m.correction.replace(/^[（(]|[)）]$/g,''))}）</div>`:''}
   ${m.new_words?.length?`<div class="cbnw">${m.new_words.map(w=>`<button data-w="${esc(w.zh)}">+ ${esc(w.zh)} ${esc(w.py)}</button>`).join('')}</div>`:''}
-  <div class="cbmeta"><button class="say" data-say="${esc(m.reply.replace(/[^一-鿿，。？！、]/g,''))}" aria-label="Nghe">${SPK}</button>${m.model?`Trả lời bởi ${esc(m.model.name)} (${esc(m.model.provider)})`:''}</div></div>`;
+  <div class="cbmeta"><button class="say" data-say="${esc(m.reply.replace(/[^一-鿿，。？！、]/g,''))}" aria-label="Nghe">${SPK}</button>${m.model?`Trả lời bởi ${esc(m.model.name)} (${esc(m.model.provider)}${m.model.ms?`, ${(m.model.ms/1000).toFixed(1)} giây`:''})`:''}</div></div>`;
 }
 function cbRender(){
  const L=$('#cbList');
