@@ -12,21 +12,26 @@ const PROVIDERS = {
   openrouter: { base: 'https://openrouter.ai/api/v1',                           key: 'OPENROUTER_API_KEY',   label: 'OpenRouter' },
 };
 
-// Top 9 model gọi được qua API, theo bảng "Free models, compared" (AA Intelligence Index v5.0.2)
-// của github.com/mvalentsev/awesome-free-ai-coding, đọc ngày 14/12/2026.
+// Chuỗi model: trước hết là các model đã bật trên tài khoản (16/12/2026),
+// sau đó là top model API trong "Free models, compared" của github.com/mvalentsev/awesome-free-ai-coding
+// (AA Intelligence Index v5.0.2). Nhà cung cấp nào chưa có key thì tự bỏ qua.
 const DEFAULT_CHAIN = [
-  { name: 'glm-5.4',               score: 41.7, provider: 'aihubmix',    model: 'coding-glm-5.4-free' },
+  // Đã bật trên tài khoản
+  { name: 'glm-latest',            provider: 'aihubmix',    model: 'glm-latest-free' },
   { name: 'deepseek-v4.1-flash',   score: 32.4, provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
+  { name: 'muse-ember-1.1',        provider: 'tokenharbor', model: 'muse-ember-1.1:free' },
+  { name: 'muse-ember-1.1',        provider: 'aihubmix',    model: 'muse-ember-1.1-free' },
+  { name: 'muse-ember-1.1',        provider: 'openrouter',  model: 'meta/muse-ember-1.1:free' },
+  // Dự phòng thêm
+  { name: 'glm-5.4',               score: 41.7, provider: 'aihubmix',    model: 'coding-glm-5.4-free' },
   { name: 'mimo-v2.6-pro',         score: 29.9, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-pro-free' },
   { name: 'minimax-m3.1-flash',    score: 29.1, provider: 'nvidia',      model: 'minimaxai/minimax-m3.1-flash' },
   { name: 'qwen3.8-flash',         score: 28.5, provider: 'dashscope',   model: 'qwen3.8-flash' },
   { name: 'glm-5.3-flash',         score: 27.7, provider: 'aihubmix',    model: 'coding-glm-5.3-flash-free' },
   { name: 'glm-5.3-flash',         score: 27.7, provider: 'nvidia',      model: 'z-ai/glm-5.3-flash' },
-  { name: 'mimo-v2.6-flash',       score: 26.8, provider: 'tokenharbor', model: 'mimo-v2.6-flash:free' },
   { name: 'mimo-v2.6-flash',       score: 26.8, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-flash-free' },
   { name: 'deepseek-v4-pro',       score: 23.1, provider: 'dashscope',   model: 'deepseek-v4-pro' },
   { name: 'nemotron-3.5-super-vl', score: 13.6, provider: 'openrouter',  model: 'nvidia/nemotron-3.5-super-vl:free' },
-  { name: 'nemotron-3.5-super-vl', score: 13.6, provider: 'nvidia',      model: 'nvidia/nemotron-3.5-super-vl-120b-a12b' },
 ];
 
 function chain() {
