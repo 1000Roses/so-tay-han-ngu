@@ -7,11 +7,18 @@ Trang web: https://quaocuaso.cv (tự deploy từ nhánh main qua Vercel).
 ## Chatbot 小林
 
 - Code: `api/chat.js` (Vercel Function). Giao diện nằm trong `index.html`.
-- Gọi lần lượt top 9 model miễn phí (theo github.com/mvalentsev/awesome-free-ai-coding); model nào lỗi hoặc hết lượt thì chuyển sang model kế. Thiếu key của nhà cung cấp nào thì bỏ qua nhà cung cấp đó.
+- Gọi lần lượt các model miễn phí, xếp theo tốc độ phản hồi; server tự xếp lại theo tốc độ đo thực tế và tạm bỏ qua model vừa lỗi hoặc hết lượt. Thiếu key của nhà cung cấp nào thì bỏ qua nhà cung cấp đó.
 - Giới hạn 5 tin/giây cho mỗi người dùng.
 - Lịch sử 20 tin gần nhất và hồ sơ người dùng lưu trong trình duyệt (localStorage).
 
-### API key (Vercel → Settings → Environment Variables)
+### API key
+
+Thêm ở **Project** so-tay-han-ngu → Settings → Environment Variables (gói Hobby dùng được), hoặc bằng CLI:
+
+```bash
+npx vercel link        # chọn project so-tay-han-ngu
+npx vercel env add AIHUBMIX_API_KEY production
+```
 
 | Biến | Nhà cung cấp | Model dùng (theo thứ tự trong chuỗi) |
 |---|---|---|
