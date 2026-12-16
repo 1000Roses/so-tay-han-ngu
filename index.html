@@ -57,8 +57,9 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:7
 .hcap .hv{font-weight:600;text-transform:capitalize}
 .hcap button{margin-top:12px;font-size:14px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14)}
 .hcap button:hover{background:rgba(255,255,255,.24)}
-@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.hero{justify-self:start}.tile{width:150px}}
-@media(max-width:600px){header{padding:24px 0 28px}.search kbd{display:none}.hero{gap:16px}.tile{width:116px}.hcap .hz{font-size:30px}}
+@media(max-width:900px){.top{gap:28px}.tile{width:160px}.hcap{max-width:150px}}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr);gap:20px}.hero{justify-self:stretch;gap:14px}.tile{width:88px}.hcap{max-width:none;flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}.hcap>div:first-child{grid-column:1/-1}.hcap .hz{font-size:30px;grid-row:span 2}.hcap p{margin:0;font-size:14px}.hcap .bt{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}.hcap button{margin:0;padding:6px 12px;font-size:13px}}
+@media(max-width:600px){header{padding:20px 0 22px}.search kbd{display:none}h1{margin-bottom:8px}.lede{font-size:15px;margin-bottom:16px}.kicker{font-size:13px}}
 </style>
 <header>
  <div class="wrap top">
@@ -80,7 +81,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:7
     <div class="hz" id="heroC"></div>
     <p><span id="heroPy"></span>, <span class="hv" id="heroHv"></span></p>
     <p style="opacity:.85" id="heroVi"></p>
-    <button id="heroMore">Xem chi tiết</button> <button id="heroNext">Chữ khác</button>
+    <div class="bt"><button id="heroMore">Xem chi tiết</button> <button id="heroNext">Chữ khác</button></div>
    </div>
   </div>
  </div>
@@ -114,7 +115,7 @@ main{padding:34px 0 60px}
 @media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
 h3{font-size:22px;margin:0 0 14px;display:flex;align-items:baseline;gap:10px}
 h3 span{font-family:var(--hz);font-weight:400;color:var(--mute)}
-@media(max-width:600px){.num{width:64px;font-size:32px}.lh{gap:14px}.ctrl label{margin-left:0}}
+@media(max-width:700px){.num{width:60px;font-size:30px}.lh{gap:14px;margin-bottom:16px}.ctrl{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 22px;padding:2px 20px 6px;scrollbar-width:none}.ctrl::-webkit-scrollbar{display:none}.tg{flex:none;font-size:13px;padding:6px 12px;min-height:38px}.ctrl label{margin-left:0;flex:none;font-size:13px}.ctrl select{min-height:38px}main .sl{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 26px;padding:0 20px 4px;scrollbar-width:none}main .sl a{flex:none}}
 </style>
 <main class="wrap" id="main">
  <div class="lh"><div class="num" id="lnum"></div><div><h2 class="hz" id="ltitle"></h2><p id="lsub"></p></div></div>
@@ -168,7 +169,7 @@ body.nogl .w.g{display:inline;margin:0}
 .svi{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .scvi{display:block;margin-top:2px}
 .pu{font-family:var(--hz)}
-@media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr) auto}.sp{grid-column:1/-1;padding-top:0}.vi{grid-column:1/-1}.zh{font-size:25px}}
+@media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr) auto;padding:12px 0}.sp{grid-column:1/-1;padding-top:0;display:flex;gap:8px;align-items:baseline}.sp .hz{font-size:16px}.svi{display:inline;margin:0}.vi{grid-column:1/-1;font-size:15px}.zh{font-size:24px}.gl{font-size:11.5px}.say{width:36px;height:36px}}
 </style>
 
 <style>
@@ -196,7 +197,9 @@ body.nogl .w.g{display:inline;margin:0}
 .tw{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
 .tc{position:relative;display:grid;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;cursor:pointer;text-align:left}
 .tc:hover{border-color:var(--seal)}
-.tc .c{font-family:var(--hz);font-size:30px;line-height:1.15;padding-right:34px}
+.tc .c{font-family:var(--hz);font-size:30px;line-height:1.15;padding-right:34px;white-space:nowrap}
+.tc .c.l4{font-size:24px}
+@media(max-width:600px){.tw{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tc{padding:12px 10px 10px}.tc .c{font-size:26px}.tc .c.l4{font-size:20px}}
 .tc .p{font-weight:600;font-size:14px}
 .tc .m{font-size:14px;color:var(--mute)}
 .tc .s{position:absolute;top:8px;right:6px;margin:0}
@@ -232,6 +235,7 @@ body.nogl .w.g{display:inline;margin:0}
 .gi .lines{border-top:0}
 .gi.flash{animation:fl 1.6s ease}
 @media(max-width:800px){.gi{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.xt{margin-top:40px;padding:28px 0 32px}.pc{padding:16px}.pc .pt0 .w{font-size:42px}.lh h2{font-size:30px}main{padding-top:24px}}
 .prop{margin-top:22px}
 .prop h4{font-size:15px;color:var(--mute);font-weight:500;margin:0 0 6px}
 .pn{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -314,12 +318,17 @@ button.pt:hover{border-color:var(--seal)}
 <footer style="border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px"><div class="wrap">Nội dung theo Giáo trình Hán ngữ 1, tập 1 quyển thượng (bài 1 đến 15). Dữ liệu nét chữ và cấu tạo từ Make Me a Hanzi; giọng đọc dùng giọng tiếng Trung có sẵn trên thiết bị.</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
-<script src="data.js"></script><script src="strokes.js"></script>
+<script src="data.js"></script><script>window.HN_LOCAL=1</script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D,ST,cur=1;
+let D,ST={},cur=1,stRes;
+const stP=new Promise(r=>stRes=r);
+function loadStrokes(){
+ if(window.HN_LOCAL){const s=document.createElement('script');s.src='strokes.js';s.onload=()=>{ST=window.HN_STROKES||{};stRes()};s.onerror=()=>stRes();document.body.append(s)}
+ else fetch('strokes.json').then(r=>r.json()).then(s=>{ST=s;stRes()}).catch(()=>stRes());
+}
 const SPK='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const isH=c=>/[一-鿿]/.test(c);
 const tone=s=>/[āēīōūǖ]/.test(s)?1:/[áéíóúǘ]/.test(s)?2:/[ǎěǐǒǔǚ]/.test(s)?3:/[àèìòùǜ]/.test(s)?4:5;
@@ -372,7 +381,7 @@ function extHTML(l){
  </div>
  <h3 style="margin-top:34px">Từ vựng chủ đề: ${esc(x.topic.toLowerCase())}</h3>
  <div class="tw">${x.words.map((w,i)=>`<div class="tc" role="button" tabindex="0" data-w="${esc(w.zh)}" id="t-${l.n}-${i}">
-  <span class="c">${esc(w.zh)}</span><span class="p">${pyHTML(w.py)}</span><span class="m">${esc(w.vi)}</span>
+  <span class="c${w.zh.length>3?' l4':''}">${esc(w.zh)}</span><span class="p">${pyHTML(w.py)}</span><span class="m">${esc(w.vi)}</span>
   <button class="say s" data-say="${esc(w.zh)}" aria-label="Nghe ${esc(w.zh)}">${SPK}</button></div>`).join('')}</div>`;
 }
 function renderLesson(n,focus){
@@ -478,7 +487,7 @@ const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
 const GRID=`<svg class="g" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width=".5"><rect x=".5" y=".5" width="99" height="99" stroke-width="1.2"/><path d="M50 0v100M0 50h100M0 0l100 100M100 0 0 100" stroke-dasharray="2 2"/></g></svg>`;
 function mkWriter(el,c,size,opts={}){
  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
- return HanziWriter.create(el,c,Object.assign({width:size,height:size,padding:size*.06,strokeColor:dark?'#e4eee8':'#13201a',radicalColor:dark?'#ff6b4f':'#d4351c',outlineColor:dark?'#264035':'#dbe8e0',highlightColor:dark?'#4fcf86':'#1d8048',drawingColor:dark?'#e4eee8':'#13201a',strokeAnimationSpeed:1.1,delayBetweenStrokes:180,showCharacter:false,charDataLoader:(ch,ok,err)=>ST[ch]?ok(ST[ch]):err&&err()},opts));
+ return HanziWriter.create(el,c,Object.assign({width:size,height:size,padding:size*.06,strokeColor:dark?'#e4eee8':'#13201a',radicalColor:dark?'#ff6b4f':'#d4351c',outlineColor:dark?'#264035':'#dbe8e0',highlightColor:dark?'#4fcf86':'#1d8048',drawingColor:dark?'#e4eee8':'#13201a',strokeAnimationSpeed:1.1,delayBetweenStrokes:180,showCharacter:false,charDataLoader:(ch,ok,err)=>stP.then(()=>ST[ch]?ok(ST[ch]):err&&err())},opts));
 }
 function showChar(chars,i){
  popC=i;const c=chars[i];curC=c;stepI=0;const pane=$('#cpane');
@@ -489,6 +498,7 @@ function showChar(chars,i){
  const cmp=comps.length&&!(comps.length===1&&comps[0]===c)?comps.map(x=>D.chars[x]&&x!==c?`<button data-c="${esc(x)}" title="${esc(D.chars[x].hv[0]||'')}">${esc(x)}</button>`:`<span class="k">${esc(x)}</span>`).join('<i>+</i>'):'';
  const also=Object.keys(D.words).filter(k=>k!==popW&&k.includes(c)&&k.length>1).slice(0,14);
  const n=ST[c]?.strokes.length||'';
+ if(!n)stP.then(()=>{const el=document.getElementById('nstk');if(el&&ST[c])el.textContent=ST[c].strokes.length+' nét'});
  pane.innerHTML=`${whyHTML(c,d).replace('class="why"','class="why" style="margin:0 0 16px"')}<div class="cp"><div><div class="cell" style="color:var(--grid)">${GRID}<div class="wr" id="wr"></div></div>
   <div class="wc"><button data-a="play">Viết lại</button><button data-a="step">Từng nét</button><button data-a="quiz" aria-pressed="false">Tập viết</button></div><div class="qz" id="qz"></div></div>
   <dl class="f">
@@ -496,13 +506,13 @@ function showChar(chars,i){
    <dt>Hán Việt</dt><dd style="text-transform:capitalize;font-weight:600">${esc(d.hv.join(', '))}</dd>
    <dt>Nghĩa</dt><dd>${esc(d.vi)}</dd>
    <dt>Bộ thủ</dt><dd><span class="hz" style="font-size:19px">${esc(d.rad)}</span> ${esc(d.radvi)}</dd>
-   ${n?`<dt>Số nét</dt><dd>${n} nét</dd>`:''}
+   <dt>Số nét</dt><dd id="nstk">${n?n+' nét':'…'}</dd>
    ${d.tr?`<dt>Phồn thể</dt><dd class="hz" style="font-size:20px">${esc(d.tr)}</dd>`:''}
    ${kind?`<dt>Kết cấu</dt><dd>${kind}${d.ety?`, chữ ${d.ety.toLowerCase()}`:''}</dd>`:''}
    ${d.en?`<dt>English</dt><dd style="color:var(--mute);font-size:13.5px">${esc(d.en)}</dd>`:''}
   </dl></div>
   ${also.length?`<div class="also"><h5>Từ trong sách có chữ ${esc(c)}</h5><div>${also.map(k=>`<button data-w="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>`:''}`;
- if(typeof HanziWriter==='undefined'||!ST[c]){$('#wr').innerHTML=`<div class="hz" style="display:grid;place-items:center;height:100%;font-size:96px;color:var(--ink)">${esc(c)}</div>`;return}
+ if(typeof HanziWriter==='undefined'){$('#wr').innerHTML=`<div class="hz" style="display:grid;place-items:center;height:100%;font-size:96px;color:var(--ink)">${esc(c)}</div>`;return}
  writer=mkWriter($('#wr'),c,136);
  writer.animateCharacter();
 }
@@ -590,7 +600,7 @@ function hero(){
  $('#heroC').textContent=c;$('#heroPy').textContent=d.py[0];$('#heroHv').textContent=d.hv[0];$('#heroVi').textContent=d.vi;
  $('#heroW').innerHTML='';const s=$('#heroTile').clientWidth;
  if(typeof HanziWriter==='undefined'){$('#heroW').innerHTML=`<div class="hz" style="display:grid;place-items:center;height:100%;font-size:${s*.7}px;color:#13201a">${c}</div>`;return}
- heroW=HanziWriter.create($('#heroW'),c,{width:s,height:s,padding:s*.07,strokeColor:'#13201a',radicalColor:'#d4351c',showCharacter:false,showOutline:true,outlineColor:'#eee3df',delayBetweenLoops:2600,strokeAnimationSpeed:1,charDataLoader:(ch,ok)=>ok(ST[ch])});
+ heroW=HanziWriter.create($('#heroW'),c,{width:s,height:s,padding:s*.07,strokeColor:'#13201a',radicalColor:'#d4351c',showCharacter:false,showOutline:true,outlineColor:'#eee3df',delayBetweenLoops:2600,strokeAnimationSpeed:1,charDataLoader:(ch,ok,err)=>stP.then(()=>ST[ch]?ok(ST[ch]):err&&err())});
  matchMedia('(prefers-reduced-motion: reduce)').matches?heroW.showCharacter():heroW.loopCharacterAnimation();
 }
 
@@ -635,8 +645,8 @@ $('#heroMore').onclick=e=>openPop(heroList[heroI%heroList.length],e.currentTarge
 
 /* ---------- load ---------- */
 $('#text').innerHTML='<div id="load">Đang tải dữ liệu bài học…</div>';
-(window.HN_DATA&&window.HN_STROKES?Promise.resolve([window.HN_DATA,window.HN_STROKES]):Promise.all([fetch('data.json').then(r=>r.json()),fetch('strokes.json').then(r=>r.json())])).then(([d,s])=>{
- D=d;ST=s;
+(window.HN_DATA?Promise.resolve(window.HN_DATA):fetch('data.json').then(r=>r.json())).then(d=>{
+ D=d;loadStrokes();
  renderNav();route();
  heroList=Object.keys(D.chars).filter(c=>D.words[c]&&D.words[c].lessons.length);
  const t=new Date();heroI=(t.getFullYear()*372+t.getMonth()*31+t.getDate())%heroList.length;
