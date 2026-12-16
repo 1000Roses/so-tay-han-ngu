@@ -120,7 +120,8 @@ h3 span{font-family:var(--hz);font-weight:400;color:var(--mute)}
  <div class="lh"><div class="num" id="lnum"></div><div><h2 class="hz" id="ltitle"></h2><p id="lsub"></p></div></div>
  <div class="ctrl">
   <button class="tg" id="tPy" aria-pressed="true"><i></i>Pinyin</button>
-  <button class="tg" id="tVi" aria-pressed="true"><i></i>Bản dịch</button>
+  <button class="tg" id="tGl" aria-pressed="true"><i></i>Nghĩa từng từ</button>
+  <button class="tg" id="tVi" aria-pressed="true"><i></i>Dịch cả câu</button>
   <button class="tg" id="tTone" aria-pressed="true"><i></i>Màu thanh điệu</button>
   <label>Tốc độ đọc <select id="rate"><option value=".6">Chậm</option><option value=".85" selected>Vừa</option><option value="1.05">Nhanh</option></select></label>
  </div>
@@ -158,6 +159,14 @@ ruby{ruby-position:over}
 rt{font-family:"Be Vietnam Pro",sans-serif;font-size:13px;line-height:1.1;font-weight:500;letter-spacing:0}
 body.nopy rt{visibility:hidden}
 body.novi .vi{display:none}
+.w.g{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 1px 4px}
+.gl{font:500 12px/1.25 "Be Vietnam Pro",sans-serif;color:var(--mute);text-align:center;max-width:7.5em;margin-top:1px;letter-spacing:0}
+.w.g:hover .gl,.w.g.sel .gl{color:var(--seal)}
+body.nogl .gl{display:none}
+body:not(.nogl) .zh .pu{display:inline-block;vertical-align:top;padding-top:.52em}
+body.nogl .w.g{display:inline;margin:0}
+.svi{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.scvi{display:block;margin-top:2px}
 .pu{font-family:var(--hz)}
 @media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr) auto}.sp{grid-column:1/-1;padding-top:0}.vi{grid-column:1/-1}.zh{font-size:25px}}
 </style>
@@ -334,22 +343,21 @@ function speak(t,btn){
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)}
 
 /* ---------- tokens ---------- */
-function tokHTML(toks,lid){
- return toks.map(([w,py])=>{
+function tokHTML(toks,gl){
+ return toks.map(t=>{const [w,py]=t;
   if(!py)return `<span class="pu">${esc(w)}</span>`;
   const sy=py.split(' ');const ch=[...w];
   const r=ch.map((c,i)=>`${esc(c)}<rt class="t${tone(sy[i]||'')}">${esc(c==='儿'&&sy[i]==='r'?'r':(sy[i]||''))}</rt>`).join('');
-  return `<button class="w" data-w="${esc(w)}"><ruby>${r}</ruby></button>`;
+  return gl&&t[2]?`<button class="w g" data-w="${esc(w)}"><ruby>${r}</ruby><span class="gl">${esc(t[2])}</span></button>`:`<button class="w" data-w="${esc(w)}"><ruby>${r}</ruby></button>`;
  }).join('');
 }
-
 /* ---------- nav + lesson ---------- */
 function renderNav(){
  $('#nav').innerHTML=D.lessons.map(l=>`<a href="#bai-${l.n}" data-n="${l.n}">Bài ${l.n} <span>${esc(l.zh)}</span></a>`).join('')+`<a href="#tong-hop" data-n="sum">Tổng hợp <span>语法</span></a>`;
 }
 function lineHTML(x,id){
- return `<div class="ln" id="${id}"><div class="sp">${x.s?(isH(x.s[0])?`<button class="w hz" data-w="${esc(x.s)}">${esc(x.s)}</button>`:`<span class="hz">${esc(x.s)}</span>`):''}</div>
-  <div class="zh">${tokHTML(x.t)}</div>
+ return `<div class="ln" id="${id}"><div class="sp">${x.s?(isH(x.s[0])?`<button class="w hz" data-w="${esc(x.s)}">${esc(x.s)}</button>${x.svi?`<small class="svi">${esc(x.svi)}</small>`:''}`:`<span class="hz">${esc(x.s)}</span>`):''}</div>
+  <div class="zh">${tokHTML(x.t,1)}</div>
   <button class="say" data-say="${esc(x.zh)}" aria-label="Nghe câu này">${SPK}</button>
   <div class="vi">${esc(x.vi)}</div></div>`;
 }
@@ -375,7 +383,7 @@ function renderLesson(n,focus){
  $('#lsub').textContent=l.py+'. '+l.vi;
  $('#text').innerHTML=l.dialogs.map((d,di)=>`<div class="dlg">
   <h4>${l.dialogs.length>1?`<span>Phần ${di+1}</span>`:''}<span class="tt hz">${tokHTML(d.tt)}</span><span>${esc(d.vi)}</span></h4>
-  ${d.scene?`<p class="scene hz">${tokHTML(d.sct)}</p>`:''}
+  ${d.scene?`<p class="scene"><span class="hz">${tokHTML(d.sct)}</span><span class="scvi">${esc(d.scvi||'')}</span></p>`:''}
   <div class="lines">${d.lines.map((x,i)=>lineHTML(x,`s-${l.n}-${di}-${i}`)).join('')}</div></div>`).join('');
  let k=0;
  $('#voc').innerHTML=`<div class="vg">${l.vocab.map(v=>{if(!v.sub)k++;return `<div class="vr${v.sub?' sub':''}" role="button" tabindex="0" data-w="${esc(v.zh.replace(/[（）()]/g,''))}" id="v-${l.n}-${esc(v.zh)}">
@@ -388,7 +396,7 @@ function renderLesson(n,focus){
  if(focus){const el=document.getElementById(focus);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
 }
 function exLine(x,id){
- return `<div class="ln gx" id="${id}"><div class="zh">${tokHTML(x.t)}</div><button class="say" data-say="${esc(x.zh)}" aria-label="Nghe câu này">${SPK}</button><div class="vi">${esc(x.vi)}${x.l?`<a class="lt" href="#bai-${x.l}">Bài ${x.l}</a>`:''}</div></div>`;
+ return `<div class="ln gx" id="${id}"><div class="zh">${tokHTML(x.t,1)}</div><button class="say" data-say="${esc(x.zh)}" aria-label="Nghe câu này">${SPK}</button><div class="vi">${esc(x.vi)}${x.l?`<a class="lt" href="#bai-${x.l}">Bài ${x.l}</a>`:''}</div></div>`;
 }
 function fmHTML(f){
  return `<div class="fm">${f.split(/(\s\+\s|\s\/\s|\s=\s)/).map(p=>{
@@ -618,8 +626,8 @@ $('#q').addEventListener('keydown',e=>{
  if(e.key==='Enter'){e.preventDefault();pick(sel)}
 });
 const tg=(id,cls,inv)=>$(id).addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.body.classList.toggle(cls,inv?!on:!on);try{localStorage.setItem('hn1-'+id,on?'1':'0')}catch(_){}});
-tg('#tPy','nopy');tg('#tVi','novi');tg('#tTone','mono');
-try{for(const[id,cls]of[['#tPy','nopy'],['#tVi','novi'],['#tTone','mono']]){if(localStorage.getItem('hn1-'+id)==='0'){$(id).setAttribute('aria-pressed','false');document.body.classList.add(cls)}}}catch(_){}
+tg('#tPy','nopy');tg('#tVi','novi');tg('#tTone','mono');tg('#tGl','nogl');
+try{for(const[id,cls]of[['#tPy','nopy'],['#tVi','novi'],['#tTone','mono'],['#tGl','nogl']]){if(localStorage.getItem('hn1-'+id)==='0'){$(id).setAttribute('aria-pressed','false');document.body.classList.add(cls)}}}catch(_){}
 addEventListener('hashchange',()=>{closePop();route()});
 addEventListener('resize',()=>{if($('#pop').classList.contains('on')&&lastBtn)place(lastBtn)});
 $('#heroNext').onclick=()=>{heroI++;hero()};
