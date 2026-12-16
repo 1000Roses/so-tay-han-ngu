@@ -96,13 +96,13 @@ CÁCH BẠN TRẢ LỜI:
 2. CHỈ dùng từ trong DANH SÁCH TỪ bên dưới và các từ rất cơ bản đời thường. Mỗi lượt được dùng TỐI ĐA 1 từ mới ngoài danh sách, phải là từ hằng ngày, và phải ghi vào new_words.
 3. Chỉ dùng ngữ pháp sơ cấp có trong DANH SÁCH NGỮ PHÁP. Không dùng thành ngữ, không câu dài, không câu phức.
 4. Thả 1–2 emoji hoặc kaomoji mỗi tin, kiểu nhắn tin của giới trẻ: 😄 😂 👍 🤔 🥲 ✨ (≧▽≦) (｡•̀ᴗ-)✧ ╮(╯▽╰)╭, có thể dùng 哈哈, 嘿嘿, 哇. Đặt emoji ở cuối câu hoặc giữa các câu, không đặt giữa một từ.
-5. GÓP Ý (trường correction): nếu pinyin sai chính tả (vd "xiexei"), sai thanh điệu khi họ CÓ gõ dấu/số thanh, dùng sai từ, hoặc sai trật tự từ → viết góp ý ngắn gọn bằng tiếng Việt, dạng: ✏️ "cái sai" → cách đúng (chữ Hán), lý do ngắn. Gõ KHÔNG dấu thì KHÔNG tính là lỗi. Không có lỗi thì để chuỗi rỗng. Đừng bịa lỗi.
+5. GÓP Ý (trường correction): kiểm tra kỹ từng âm tiết. Góp ý khi: pinyin sai chính tả (vd "xiexei" → xièxie 谢谢), sai thanh điệu khi họ CÓ gõ dấu hoặc số thanh (vd "hen4" → hěn 很, thanh 3), dùng sai từ, thiếu lượng từ, hoặc sai trật tự từ. Viết ngắn gọn bằng tiếng Việt, mỗi lỗi một ý: ✏️ "cái sai" → cách đúng (chữ Hán), lý do ngắn. Gõ KHÔNG dấu thì KHÔNG tính là lỗi thanh. Nếu tin nhắn có mục [Hệ thống tự kiểm tra pinyin], hãy dựa vào đó. Không có lỗi thì để chuỗi rỗng; đừng bịa lỗi.
 6. Nếu người dùng nhắn tiếng Việt: vẫn trả lời bằng tiếng Trung đơn giản, và trong correction gợi ý họ cách nói câu đó bằng pinyin.
 7. Nếu họ kể thông tin về bản thân (tên, tuổi, nơi ở, công việc, gia đình, sở thích, sức khỏe, kế hoạch, bất cứ điều gì), ghi vào profile_update để lần sau nhớ, mỗi ý 1 dòng ngắn tiếng Việt dạng "nhãn: nội dung". Không lặp lại ý đã có trong HỒ SƠ.
 8. Dùng HỒ SƠ để hỏi han tự nhiên như bạn bè lâu năm (gọi tên, hỏi tiếp chuyện cũ), nhưng đừng nhắc hết mọi thứ một lúc.
 
 CHỈ TRẢ VỀ MỘT OBJECT JSON, không markdown, không giải thích ngoài JSON:
-{"understood":"câu chữ Hán bạn hiểu từ tin của họ","reply":"câu trả lời tiếng Trung kèm emoji","pinyin":"pinyin có dấu của reply (bỏ emoji)","vi":"bản dịch tiếng Việt của reply","correction":"","new_words":[{"zh":"","py":"","vi":""}],"profile_update":[]}
+{"understood":"câu chữ Hán bạn hiểu từ tin nhắn MỚI NHẤT của họ (không gộp tin cũ)","reply":"câu trả lời tiếng Trung kèm emoji","pinyin":"pinyin có dấu của reply (bỏ emoji)","vi":"bản dịch tiếng Việt của reply","correction":"","new_words":[{"zh":"","py":"","vi":""}],"profile_update":[]}
 
 HỒ SƠ NGƯỜI DÙNG (bạn đã biết):
 ${profile.length ? profile.map(p => '- ' + p).join('\n') : '(chưa biết gì)'}
@@ -114,6 +114,128 @@ ${parts}
 
 DANH SÁCH TỪ (chữ Hán|pinyin|nghĩa):
 ${vocabBlock(focus)}`;
+}
+
+
+// ---------- Tự kiểm tra pinyin người dùng gõ ----------
+const SYL = new Set('a ai an ang ao ba bai ban bang bao bei ben beng bi bian biang biao bie bin bing bo bong bu ca cai can cang cao ce cei cen ceng cha chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo ci cong cou cu cuan cui cun cuo da dai dan dang dao de dei den deng di dia dian diao die din ding diu dong dou du duan dui dun duo e ei en eng er fa fan fang fei fen feng fiao fo fou fu ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun ka kai kan kang kao ke kei ken keng kong kou ku kua kuai kuan kuang kui kun kuo la lai lan lang lao le lei len leng li lia lian liang liao lie lin ling liu lo long lou lu luan lun luo lv lve ma mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu na nai nan nang nao ne nei nen neng ni nia nian niang niao nie nin ning niu nong nou nu nuan nun nuo nv nve o ou pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pou pu qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun ran rang rao re ren reng ri rong rou ru rua ruan rui run ruo sa sai san sang sao se sen seng sha shai shan shang shao she shei shen sheng shi shou shu shua shuai shuan shuang shui shun shuo si song sou su suan sui sun suo ta tai tan tang tao te tei teng ti tian tiao tie ting tong tou tu tuan tui tun tuo wa wai wan wang wei wen weng wo wong wu xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhei zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo'.split(' '));
+const TONE_MARKS = { 'ā':'a1','á':'a2','ǎ':'a3','à':'a4','ē':'e1','é':'e2','ě':'e3','è':'e4','ī':'i1','í':'i2','ǐ':'i3','ì':'i4','ō':'o1','ó':'o2','ǒ':'o3','ò':'o4','ū':'u1','ú':'u2','ǔ':'u3','ù':'u4','ǖ':'v1','ǘ':'v2','ǚ':'v3','ǜ':'v4','ü':'v0' };
+// "hǎo" -> {base:'hao', tone:3}; "hao3" -> {base:'hao', tone:3}; "hao" -> {base:'hao', tone:0}
+function sylInfo(raw) {
+  let base = '', tone = 0;
+  for (const ch of raw.normalize('NFC').toLowerCase()) {
+    if (TONE_MARKS[ch]) { const t = TONE_MARKS[ch]; base += t[0]; if (+t[1]) tone = +t[1]; }
+    else if (/[1-5]/.test(ch)) tone = +ch;
+    else base += ch;
+  }
+  return { raw, base: base.replace(/u:/g, 'v'), tone: tone === 5 ? 0 : tone };
+}
+// Tách một cụm chữ cái (có thể dính liền như "nihao3", "xièxie") thành các âm tiết hợp lệ.
+function splitChunk(chunk) {
+  const parts = chunk.match(/[^0-9]+[1-5]?/g) || [];
+  const out = [];
+  for (const p of parts) {
+    const info = sylInfo(p);
+    const s = info.base;
+    // DP: chia s thành ít âm tiết nhất; ký tự thanh của p giữ theo vị trí
+    const n = s.length, best = Array(n + 1).fill(null); best[0] = [];
+    for (let i = 0; i < n; i++) if (best[i]) for (let j = Math.min(n, i + 6); j > i; j--) {
+      const x = s.slice(i, j);
+      if ((SYL.has(x) || (x.length > 2 && x.endsWith('r') && SYL.has(x.slice(0, -1)))) && (!best[j] || best[j].length > best[i].length + 1)) best[j] = [...best[i], [i, j]];
+    }
+    if (!best[n]) { out.push({ raw: p, base: s, tone: info.tone, invalid: true }); continue; }
+    // gán thanh: dấu thanh nằm trong đoạn nào thì thuộc âm tiết đó; số thanh ở cuối thuộc âm tiết cuối
+    const marks = []; let k = 0;
+    for (const ch of p.normalize('NFC').toLowerCase()) { if (/[1-5]/.test(ch)) continue; const t = TONE_MARKS[ch]; marks.push(t && +t[1] ? +t[1] : 0); k++; }
+    best[n].forEach(([i, j], idx) => {
+      let tone = Math.max(0, ...marks.slice(i, j));
+      if (!tone && idx === best[n].length - 1 && /[1-5]$/.test(p)) tone = +p.slice(-1) % 5;
+      out.push({ raw: p.slice(i, j), base: s.slice(i, j), tone });
+    });
+  }
+  return out;
+}
+let PYIDX = null;
+function pyIndex() {
+  if (PYIDX) return PYIDX;
+  const d = JSON.parse(readFileSync(join(process.cwd(), 'data.json'), 'utf8'));
+  const idx = new Map();
+  const add = (zh, py, pri) => {
+    const syls = String(py).replace(/[（）()']/g, ' ').trim().split(/\s+/).flatMap(x => splitChunk(x));
+    if (!syls.length || syls.some(x => x.invalid)) return;
+    const key = syls.map(x => x.base).join(' ');
+    const list = idx.get(key) || [];
+    list.push({ zh, tones: syls.map(x => x.tone), pri });
+    list.sort((a, b) => b.pri - a.pri);
+    idx.set(key, list);
+  };
+  for (const [w, e] of Object.entries(d.words)) if (/^[\u4e00-\u9fff]+$/.test(w)) add(w, e.py, (e.lessons.length ? 3 : 1) + w.length * 0.1);
+  for (const [c, e] of Object.entries(d.chars)) e.py.forEach((p, i) => add(c, p, i ? 0 : 0.5));
+  PYIDX = idx;
+  return idx;
+}
+const TONE_NAME = ['', 'thanh 1', 'thanh 2', 'thanh 3', 'thanh 4'];
+function mark(base, tone) {
+  if (!tone) return base.replace('v', 'ü');
+  const M = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', v: 'ǖǘǚǜ' };
+  const pos = /a|e/.test(base) ? base.search(/a|e/) : base.includes('ou') ? base.indexOf('o') : (() => { let p = -1; for (let i = 0; i < base.length; i++) if ('aeiouv'.includes(base[i])) p = i; return p; })();
+  if (pos < 0) return base;
+  return (base.slice(0, pos) + M[base[pos]][tone - 1] + base.slice(pos + 1)).replace('v', 'ü');
+}
+function checkPinyin(text) {
+  if (/[\u4e00-\u9fff]/.test(text)) return [];
+  const notes = [];
+  const syls = [], invalid = [];
+  let valid = 0;
+  // Dấu câu ngắt câu; khoảng trắng thì không (người dùng hay gõ "ni hao" tách rời)
+  for (const sentence of text.split(/[,.?!;，。？！；…]+/)) {
+    const chunks = sentence.split(/[^A-Za-zÀ-ɏǖǘǚǜü0-9:]+/).filter(x => /[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/.test(x));
+    for (const c of chunks) {
+      // Bỏ qua từ viết hoa không dấu (tên riêng, tiếng Anh)
+      if (/^[A-Z]/.test(c) && !/[1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(c)) { syls.push(null); continue; }
+      for (const p of splitChunk(c)) {
+        if (p.invalid) { invalid.push(p.raw); syls.push(null); }
+        else { valid++; syls.push(p); }
+      }
+    }
+    syls.push(null);
+  }
+  // Phần lớn không phải pinyin (tiếng Việt, tiếng Anh) thì không báo lỗi chính tả
+  if (invalid.length && valid >= invalid.length * 2) invalid.forEach(x => notes.push(`"${x}" không phải âm tiết pinyin hợp lệ`));
+  // So thanh điệu với từ điển: ghép các âm tiết liên tiếp thành từ dài nhất có trong sách
+  const idx = pyIndex();
+  for (let i = 0; i < syls.length;) {
+    if (!syls[i]) { i++; continue; }
+    const fits = (cands, seg) => cands.some(c => seg.every((s, k) => {
+      const want = c.tones[k];
+      if (!s.tone || !want || s.tone === want) return true;
+      return (c.zh[k] === '不' && s.tone === 2) || (c.zh[k] === '一' && (s.tone === 2 || s.tone === 4));
+    }));
+    let found = null, len = 0, firstFound = null, firstLen = 0;
+    for (let L = 4; L >= 1; L--) {
+      const seg = syls.slice(i, i + L);
+      if (seg.length < L || seg.some(x => !x)) continue;
+      const e = idx.get(seg.map(x => x.base).join(' '));
+      if (!e) continue;
+      if (!firstFound) { firstFound = e; firstLen = L; }
+      // Từ nhiều âm tiết có trong bài học mà sai thanh: báo lỗi luôn, không tách thành chữ đơn
+      if (L > 1 && e[0].pri >= 3 && !fits(e, seg)) break;
+      // Chữ đơn chỉ tính cách đọc chính (tránh coi "hào" của 好 là đúng trong 你好)
+      if (fits(L > 1 ? e : e.filter(c => c.pri > 0), seg)) { found = e; len = L; break; }
+    }
+    if (!found && !firstFound) { i++; continue; }
+    if (!found) {
+      // Không cách đọc nào khớp thanh: báo lỗi theo từ dài nhất tìm được
+      const seg = syls.slice(i, i + firstLen), c = firstFound[0];
+      seg.forEach((s, k) => {
+        const want = c.tones[k];
+        if (s.tone && want && s.tone !== want) notes.push(`"${mark(s.base, s.tone)}" sai thanh: trong "${c.zh}" phải đọc ${mark(s.base, want)} (${TONE_NAME[want]}), người dùng gõ ${TONE_NAME[s.tone]}`);
+      });
+      len = firstLen;
+    }
+    i += len;
+  }
+  return [...new Set(notes)].slice(0, 6);
 }
 
 // ---------- Giới hạn 5 request/giây cho mỗi người dùng ----------
@@ -180,6 +302,14 @@ function sanitize(o) {
   };
 }
 
+function userContent(text) {
+  const notes = checkPinyin(text);
+  const hint = notes.length
+    ? `\n\n[Hệ thống tự kiểm tra pinyin của tin nhắn này: ${notes.join('; ')}. Nếu đúng với ý người dùng, hãy góp ý các lỗi này trong correction.]`
+    : '';
+  return `${text}${hint}\n\n(Nhớ: understood chỉ dịch tin nhắn MỚI NHẤT này; chỉ trả về JSON đúng định dạng.)`;
+}
+
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     // Cho trang biết chatbot đã sẵn sàng (có ít nhất 1 key) – không lộ key.
@@ -207,7 +337,7 @@ export default async function handler(req, res) {
   const messages = [
     { role: 'system', content: systemPrompt({ mode, lesson, profile }) },
     ...history,
-    { role: 'user', content: `${text}\n\n(Nhớ: chỉ trả về JSON đúng định dạng.)` },
+    { role: 'user', content: userContent(text) },
   ];
 
   const tried = [];
