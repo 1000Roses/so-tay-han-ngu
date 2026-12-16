@@ -1,0 +1,6 @@
+{
+  "name": "so-tay-han-ngu",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

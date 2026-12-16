@@ -312,6 +312,84 @@ button.pt:hover{border-color:var(--seal)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #load{padding:40px 0;color:var(--mute)}
 </style>
+
+<style>
+#cbFab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:50;width:62px;height:62px;border-radius:50%;background:var(--seal);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.28);display:grid;place-items:center;transition:transform .18s}
+#cbFab:hover{transform:scale(1.06)}
+#cbFab b{font:400 30px/1 var(--hz)}
+#cbFab i{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#3ddc84;border:2px solid var(--seal)}
+#cb{position:fixed;right:18px;bottom:92px;z-index:52;width:min(420px,calc(100vw - 24px));height:min(680px,calc(100dvh - 120px));background:var(--bg);color:var(--ink);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 1px var(--line);display:flex;flex-direction:column;overflow:hidden;transform-origin:100% 100%;animation:cbIn .22s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes cbIn{from{opacity:0;transform:translateY(12px) scale(.96)}}
+#cb[hidden]{display:none}
+@media(max-width:640px){#cb{inset:0;width:100%;height:100dvh;border-radius:0;bottom:0;right:0}#cbFab.open{display:none}}
+.cbh{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:var(--pine);color:#fff}
+.cbav{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--seal);display:grid;place-items:center;font:400 24px/1 var(--hz);flex:none}
+.cbh .nm{flex:1;min-width:0}
+.cbh .nm b{display:block;font-size:16px}
+.cbh .nm small{font-size:12.5px;opacity:.85}
+.cbh button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.cbh button:hover{background:rgba(255,255,255,.15)}
+.cbbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.cbbar select{font:inherit;font-size:13px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:34px;flex:1}
+.cbl{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;background:var(--panel)}
+.cbn{font-size:12.5px;color:var(--mute);text-align:center;padding:2px 14px}
+.cbm{max-width:88%;display:flex;flex-direction:column;gap:4px}
+.cbm.u{align-self:flex-end;align-items:flex-end}
+.cbm .bb{padding:10px 13px;border-radius:16px;font-size:15.5px;line-height:1.5}
+.cbm.u .bb{background:var(--pine);color:#fff;border-bottom-right-radius:5px}
+.cbm.u small{font-size:12.5px;color:var(--mute)}
+.cbm.u small .hz{font-size:15px;color:var(--ink)}
+.cbm.b .bb{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px}
+.cbm.b .zh{font-family:var(--hz);font-size:22px;line-height:1.4;--rt:14px}
+.cbm.b .zh .pu{font-family:"Be Vietnam Pro",sans-serif;font-size:18px}
+body:not(.nogl) .cbm .zh .pu{padding-top:.5em}
+.cbv{font-size:14px;color:var(--mute);margin-top:4px}
+body.novi .cbv{display:none}
+.cbpy{font-size:13px;color:var(--mute);margin-top:2px}
+.cbc{font-size:13.5px;background:color-mix(in srgb,var(--t2) 14%,var(--bg));border-radius:10px;padding:6px 10px}
+.cbmeta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);padding-left:4px}
+.cbmeta .say{width:30px;height:30px;margin:0}
+.cbnw{display:flex;flex-wrap:wrap;gap:6px}
+.cbnw button{font-size:13px;padding:3px 9px;border-radius:999px;border:1px dashed var(--seal);color:var(--seal)}
+.cbtyping{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:13px;color:var(--mute)}
+.cbtyping span{display:inline-block;animation:cbd 1.2s infinite}.cbtyping span:nth-child(2){animation-delay:.2s}.cbtyping span:nth-child(3){animation-delay:.4s}
+@keyframes cbd{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.cbsug{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cbsug button{font-size:13px;padding:6px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.cbsug button:hover{border-color:var(--seal)}
+.cbf{border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+.cbpv{font-size:13px;color:var(--mute);min-height:20px;padding:0 4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbpv .hz{font-size:18px;color:var(--ink)}
+.cbf form{display:flex;gap:8px}
+.cbf input{flex:1;font:inherit;font-size:16px;padding:11px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.cbf input:focus{outline:none;border-color:var(--seal)}
+.cbf button{width:46px;height:46px;border-radius:50%;background:var(--seal);color:#fff;display:grid;place-items:center;flex:none}
+.cbf button:disabled{opacity:.5}
+.cbp{position:absolute;inset:0;background:var(--bg);z-index:3;display:flex;flex-direction:column}
+.cbp[hidden]{display:none}
+.cbp .in{flex:1;overflow-y:auto;padding:16px}
+.cbp h4{margin:0 0 4px;font-size:17px}
+.cbp p{margin:0 0 12px;font-size:13.5px;color:var(--mute)}
+.cbp ul{list-style:none;margin:0;padding:0}
+.cbp li{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.cbp li span{flex:1}
+.cbp li button{width:32px;height:32px;border-radius:50%;color:var(--mute)}
+.cbp li button:hover{background:var(--panel);color:var(--seal)}
+.cbp .ft{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.cbp .ft button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:14px}
+.cbp .ft .dz{color:var(--seal);border-color:color-mix(in srgb,var(--seal) 40%,transparent)}
+</style>
+<button id="cbFab" hidden aria-label="Mở chat với 小林"><b>林</b><i></i></button>
+<section id="cb" hidden role="dialog" aria-label="Trò chuyện với 小林">
+ <div class="cbh"><div class="cbav">林</div><div class="nm"><b>小林 <span style="font-weight:400;opacity:.85">Xiǎo Lín</span></b><small>Bạn chat người Bắc Kinh. Gõ pinyin để nói chuyện</small></div>
+  <button id="cbProf" aria-label="Hồ sơ bot ghi nhớ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  <button id="cbClose" aria-label="Đóng chat"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="cbbar">Chế độ <select id="cbMode" aria-label="Chế độ trò chuyện"><option value="general">Trò chuyện chung</option></select></div>
+ <div class="cbl" id="cbList" aria-live="polite"></div>
+ <div class="cbf"><div class="cbpv" id="cbPv"></div><form id="cbForm" autocomplete="off"><input id="cbIn" placeholder="Gõ pinyin, ví dụ: ni hao" aria-label="Tin nhắn bằng pinyin" maxlength="300" enterkeyhint="send"><button id="cbSend" aria-label="Gửi"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l2.5 7L15 12l-9.5 1.5z"/></svg></button></form></div>
+ <div class="cbp" id="cbP" hidden><div class="in"><h4>小林 nhớ gì về bạn</h4><p>Những điều bạn kể được lưu trên trình duyệt này và gửi kèm mỗi tin nhắn tới model AI để 小林 nhớ bạn. Xóa dòng nào thì 小林 quên dòng đó.</p><ul id="cbPl"></ul></div>
+  <div class="ft"><button id="cbPback">Quay lại chat</button><button class="dz" id="cbClear">Xóa lịch sử chat</button><button class="dz" id="cbForget">Quên hết</button></div></div>
+</section>
 <div id="veil"></div>
 <div id="pop" role="dialog" aria-modal="true" aria-label="Thông tin từ"></div>
 <div id="toast" role="status"></div>
@@ -624,7 +702,7 @@ document.addEventListener('click',e=>{
  if(!t.closest('.search'))$('#res').classList.remove('on');
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if($('#pop').classList.contains('on'))closePop();else $('#res').classList.remove('on');return}
+ if(e.key==='Escape'){if($('#pop').classList.contains('on'))closePop();else if($('#cb')&&!$('#cb').hidden&&!$('#res').classList.contains('on'))cbOpen(false);else $('#res').classList.remove('on');return}
  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}
  if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('vr')||e.target.classList.contains('tc'))){e.preventDefault();openPop(e.target.dataset.w,e.target)}
 });
@@ -643,6 +721,119 @@ addEventListener('resize',()=>{if($('#pop').classList.contains('on')&&lastBtn)pl
 $('#heroNext').onclick=()=>{heroI++;hero()};
 $('#heroMore').onclick=e=>openPop(heroList[heroI%heroList.length],e.currentTarget);
 
+
+/* ---------- chatbot 小林 ---------- */
+const CB={hist:[],prof:[],words:[],busy:false,pyIdx:null};
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}};
+const toneless=s=>fold(s).replace(/[^a-z]/g,'');
+function cbIndex(){
+ const m=new Map(),put=(k,w,p)=>{if(!k)return;const o=m.get(k);if(!o||p>o.p)m.set(k,{w,p})};
+ for(const[w,e]of Object.entries(D.words)){if(!/^[一-鿿]+$/.test(w))continue;put(toneless(e.py),w,(e.lessons.length?3:e.ext?2:1)+w.length*.1)}
+ for(const[c,e]of Object.entries(D.chars))e.py.forEach((p,i)=>put(toneless(p),c,i?0:.5));
+ CB.pyIdx=m;CB.maxK=Math.max(12,...[...m.keys()].map(k=>k.length));
+}
+const PV_EXTRA={ji:'几',shi:'是',zai:'在',de:'的',ta:'他',ma:'吗',yi:'一',you:'有',bu:'不',ye:'也',le:'了',hen:'很',qu:'去',ne:'呢',ba:'吧',he:'喝',xihuan:'喜欢',xiang:'想',keyi:'可以',hui:'会',neng:'能',xianzai:'现在',yiqi:'一起',yinwei:'因为',suoyi:'所以',paobu:'跑步',yinyue:'音乐',dianying:'电影',shuijiao:'睡觉',qichuang:'起床',tianqi:'天气',re:'热',leng:'冷',piaoliang:'漂亮',gaoxing:'高兴',lei:'累',e:'饿',zhidao:'知道',jintian:'今天',zuotian:'昨天',mingtian:'明天',haode:'好的',xiexie:'谢谢',bukeqi:'不客气',meiyou:'没有',shenme:'什么',weishenme:'为什么',zenme:'怎么',nali:'哪里',jidian:'几点',duoshao:'多少',taitai:'太太',haha:'哈哈',jita:'吉他',yundong:'运动',gongzuo:'工作',xuexi:'学习',zhongwen:'中文'};
+function pyChunk(t){
+ const n=t.length,best=Array(n+1).fill(null);best[0]={c:0,o:''};
+ for(let i=0;i<n;i++){if(!best[i])continue;
+  for(let j=Math.min(n,i+CB.maxK);j>i;j--){const k=t.slice(i,j),e=PV_EXTRA[k]?{w:PV_EXTRA[k],p:5}:CB.pyIdx.get(k);if(e){const c=best[i].c+1-e.p*.01;if(!best[j]||c<best[j].c)best[j]={c,o:best[i].o+e.w}}}}
+ return best[n]?best[n].o:null;
+}
+function pyPreview(s){
+ if(!s.trim()||/[一-鿿]/.test(s))return '';
+ let hit=0;const out=s.split(/(\s+|[,.?!，。？！]+)/).map(ch=>{const t=toneless(ch);if(!t)return ch.replace(/,/g,'，').replace(/\?/g,'？').replace(/!/g,'！').replace(/\./g,'。').replace(/\s+/g,'');const r=pyChunk(t);if(r){hit++;return r}return ch}).join('');
+ return hit?out:'';
+}
+function cbTokens(reply,modelPy){
+ const out=[];let i=0;const s=reply;
+ while(i<s.length){
+  if(!isH(s[i])){let j=i;while(j<s.length&&!isH(s[j]))j++;out.push([s.slice(i,j),'']);i=j;continue}
+  let w=s[i];for(let k=Math.min(6,s.length-i);k>1;k--){const x=s.slice(i,i+k);if(D.words[x]){w=x;break}}
+  out.push([w,null]);i+=w.length}
+ const hz=[...s].filter(isH).length;
+ const syl=(modelPy||'').normalize('NFC').match(/[a-zA-Züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/g)||[];
+ let si=0;const aligned=syl.length===hz;
+ for(const t of out){if(t[1]!==null)continue;
+  const ch=[...t[0]];let ps;
+  if(aligned){ps=ch.map(()=>syl[si++].toLowerCase())}
+  else{const e=D.words[t[0]];const sp=e?e.py.replace(/[（）()']/g,' ').trim().split(/\s+/):[];ps=sp.length===ch.length?sp:ch.map(c=>D.chars[c]?.py[0]||'')}
+  t[1]=ps.join(' ');t[2]=D.sg?.[t[0]]||D.words[t[0]]?.senses?.[0]?.vi?.split(/[,;(]/)[0]||(ch.length===1?'':ch.map(c=>D.sg?.[c]||'').join(' ').trim());
+  if(!t[1].trim())t[1]=' '}
+ return out;
+}
+function cbAddWord(w){
+ if(!w||!w.zh||D.words[w.zh])return;
+ D.words[w.zh]={zh:w.zh,py:w.py||'',senses:[{pos:'từ mới qua chat',vi:w.vi||'',l:0}],lessons:[]};
+ if(D.sg)D.sg[w.zh]=(w.vi||'').split(/[,;(]/)[0];
+}
+function cbMsgHTML(m){
+ if(m.role==='user')return `<div class="cbm u"><div class="bb">${esc(m.text)}</div>${m.understood?`<small>≈ <span class="hz">${esc(m.understood)}</span></small>`:''}</div>`;
+ if(m.role==='note')return `<div class="cbn">${esc(m.text)}</div>`;
+ const toks=cbTokens(m.reply,m.pinyin);const unk=[...m.reply].some(c=>isH(c)&&!D.chars[c]);
+ return `<div class="cbm b"><div class="bb"><div class="zh">${tokHTML(toks,1)}</div>${unk&&m.pinyin?`<div class="cbpy">${esc(m.pinyin)}</div>`:''}${m.vi?`<div class="cbv">${esc(m.vi)}</div>`:''}</div>
+  ${m.correction?`<div class="cbc">（${esc(m.correction.replace(/^[（(]|[)）]$/g,''))}）</div>`:''}
+  ${m.new_words?.length?`<div class="cbnw">${m.new_words.map(w=>`<button data-w="${esc(w.zh)}">+ ${esc(w.zh)} ${esc(w.py)}</button>`).join('')}</div>`:''}
+  <div class="cbmeta"><button class="say" data-say="${esc(m.reply.replace(/[^一-鿿，。？！、]/g,''))}" aria-label="Nghe">${SPK}</button>${m.model?`Trả lời bởi ${esc(m.model.name)} (${esc(m.model.provider)})`:''}</div></div>`;
+}
+function cbRender(){
+ const L=$('#cbList');
+ let h=`<div class="cbn">小林 ghi nhớ những gì bạn kể (lưu trên trình duyệt này, gửi kèm khi trò chuyện). Bấm biểu tượng người ở trên để xem hoặc xóa.</div>`;
+ if(!CB.hist.length){
+  h+=cbMsgHTML({role:'assistant',reply:'你好！我是小林 😄 你叫什么名字？',pinyin:'nǐ hǎo wǒ shì xiǎo lín nǐ jiào shénme míngzi',vi:'Xin chào! Mình là Tiểu Lâm. Bạn tên là gì?'});
+  h+=`<div class="cbsug">${['ni hao','wo jiao ...','wo shi yuenanren','ni mang ma?'].map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+ }
+ h+=CB.hist.map(cbMsgHTML).join('');
+ if(CB.busy)h+='<div class="cbtyping">小林 đang gõ <span>•</span><span>•</span><span>•</span></div>';
+ L.innerHTML=h;L.scrollTop=L.scrollHeight;
+}
+function cbSave(){CB.hist=CB.hist.slice(-20);ls('hn1-chat',CB.hist);ls('hn1-profile',CB.prof);ls('hn1-chatwords',CB.words)}
+function cbMergeProfile(list){
+ for(const x of list||[]){const lab=x.split(':')[0].trim().toLowerCase();
+  const i=x.includes(':')?CB.prof.findIndex(p=>p.split(':')[0].trim().toLowerCase()===lab):-1;
+  if(i>=0)CB.prof[i]=x;else if(!CB.prof.includes(x))CB.prof.push(x)}
+ CB.prof=CB.prof.slice(-60);
+}
+async function cbSend(text){
+ text=text.trim();if(!text||CB.busy)return;
+ const history=CB.hist.filter(m=>m.role!=='note').map(m=>m.role==='user'?{role:'user',content:m.text}:{role:'assistant',content:m.reply});
+ const um={role:'user',text};CB.hist.push(um);CB.busy=true;cbRender();$('#cbIn').value='';$('#cbPv').textContent='';
+ let uid=ls('hn1-uid');if(!uid){uid=Math.random().toString(36).slice(2)+Date.now().toString(36);ls('hn1-uid',uid)}
+ const mv=$('#cbMode').value;
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-19),profile:CB.prof,mode:mv==='general'?'general':'lesson',lesson:mv==='general'?cur||1:+mv,uid})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.reply){CB.hist.push({role:'note',text:j.error||'Không kết nối được 小林. Thử lại sau nhé.'})}
+  else{um.understood=j.understood;(j.new_words||[]).forEach(w=>{cbAddWord(w);if(!CB.words.some(x=>x.zh===w.zh))CB.words.push(w)});
+   cbMergeProfile(j.profile_update);
+   CB.hist.push({role:'assistant',reply:j.reply,pinyin:j.pinyin,vi:j.vi,correction:j.correction,new_words:j.new_words,model:j.model})}
+ }catch(e){CB.hist.push({role:'note',text:'Mất kết nối mạng. Thử lại sau nhé.'})}
+ CB.busy=false;cbSave();cbRender();
+}
+function cbProfRender(){
+ $('#cbPl').innerHTML=CB.prof.length?CB.prof.map((p,i)=>`<li><span>${esc(p)}</span><button data-del="${i}" aria-label="Xóa dòng này">✕</button></li>`).join(''):'<li><span style="color:var(--mute)">小林 chưa biết gì về bạn. Hãy kể cho 小林 nghe nhé!</span></li>';
+}
+function cbOpen(o){$('#cb').hidden=!o;$('#cbFab').classList.toggle('open',o);if(o){cbRender();setTimeout(()=>$('#cbIn').focus(),50)}}
+async function initChat(){
+ if(!/^https?:$/.test(location.protocol)||/claude|anthropic/i.test(location.hostname))return;
+ try{const r=await fetch('/api/chat',{method:'GET'});if(!r.ok)return;const j=await r.json();CB.ready=j.ready}catch(_){return}
+ CB.hist=ls('hn1-chat')||[];CB.prof=ls('hn1-profile')||[];CB.words=ls('hn1-chatwords')||[];
+ CB.words.forEach(cbAddWord);cbIndex();
+ $('#cbMode').innerHTML='<option value="general">Trò chuyện chung</option>'+D.lessons.map(l=>`<option value="${l.n}">Theo bài ${l.n}: ${esc(l.vi)}</option>`).join('');
+ const sm=ls('hn1-chatmode');if(sm)$('#cbMode').value=sm;
+ $('#cbMode').onchange=e=>ls('hn1-chatmode',e.target.value);
+ if(!CB.ready)CB.hist.push({role:'note',text:'Chatbot chưa được cấu hình API key nên tạm thời chưa trả lời được.'});
+ $('#cbFab').hidden=false;
+ $('#cbFab').onclick=()=>cbOpen(true);$('#cbClose').onclick=()=>cbOpen(false);
+ $('#cbForm').onsubmit=e=>{e.preventDefault();cbSend($('#cbIn').value)};
+ $('#cbIn').oninput=e=>{const v=pyPreview(e.target.value);$('#cbPv').innerHTML=v?`Bạn đang gõ: <span class="hz">${esc(v)}</span>`:''};
+ $('#cbList').addEventListener('click',e=>{const s=e.target.closest('[data-sug]');if(s){$('#cbIn').value=s.dataset.sug.replace('...','');$('#cbIn').focus();$('#cbIn').dispatchEvent(new Event('input'))}});
+ $('#cbProf').onclick=()=>{cbProfRender();$('#cbP').hidden=false};
+ $('#cbPback').onclick=()=>{$('#cbP').hidden=true};
+ $('#cbPl').onclick=e=>{const b=e.target.closest('[data-del]');if(b){CB.prof.splice(+b.dataset.del,1);cbSave();cbProfRender()}};
+ $('#cbClear').onclick=()=>{CB.hist=[];cbSave();$('#cbP').hidden=true;cbRender()};
+ $('#cbForget').onclick=()=>{CB.prof=[];CB.hist=[];cbSave();cbProfRender()};
+}
+
 /* ---------- load ---------- */
 $('#text').innerHTML='<div id="load">Đang tải dữ liệu bài học…</div>';
 (window.HN_DATA?Promise.resolve(window.HN_DATA):fetch('data.json').then(r=>r.json())).then(d=>{
@@ -650,7 +841,8 @@ $('#text').innerHTML='<div id="load">Đang tải dữ liệu bài học…</div>
  renderNav();route();
  heroList=Object.keys(D.chars).filter(c=>D.words[c]&&D.words[c].lessons.length);
  const t=new Date();heroI=(t.getFullYear()*372+t.getMonth()*31+t.getDate())%heroList.length;
- hero();
+  hero();
+ initChat();
 }).catch(()=>{$('#text').innerHTML='<div id="load">Không tải được dữ liệu. Hãy tải lại trang.</div>'});
 }
 </script>
