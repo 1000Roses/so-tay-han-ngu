@@ -23,14 +23,11 @@ const DEFAULT_CHAIN = [
   { name: 'gemini-4-hydrogen',     score: null, provider: 'gemini',      model: 'gemini-4-hydrogen', params: { temperature: null, max_tokens: 4096 } },
   { name: 'gemini-3.8-flash',      score: null, provider: 'gemini',      model: 'gemini-3.8-flash', params: { temperature: null, max_tokens: 4096 } },
   { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
-  { name: 'muse-ember-1.1',        score: 41,   provider: 'tokenharbor', model: 'muse-ember-1.1:free' },
-  { name: 'muse-ember-1.1',        score: 41,   provider: 'openrouter',  model: 'meta/muse-ember-1.1:free' },
   // Groq: 8K token/phút, 200K token/ngày mỗi model. Z.ai: tắt suy nghĩ để trả lời nhanh.
   { name: 'qwen3.8-27b',           score: null, provider: 'groq',        model: 'qwen/qwen3.8-27b' },
   { name: 'gpt-oss-120b',          score: null, provider: 'groq',        model: 'openai/gpt-oss-120b', params: { max_tokens: 2048 } },
   { name: 'glm-4.7-flash',         score: null, provider: 'zai',         model: 'glm-4.7-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
   { name: 'glm-4.5-flash',         score: null, provider: 'zai',         model: 'glm-4.5-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
-  { name: 'nemotron-3.5-super-vl', score: 13.6, provider: 'openrouter',  model: 'nvidia/nemotron-3.5-super-vl:free' },
 ];
 
 // Trạng thái từng model trong instance: thời điểm được thử lại sau khi lỗi.
@@ -295,7 +292,7 @@ async function callModel(m, messages, signal) {
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` };
   if (m.provider === 'openrouter') { headers['HTTP-Referer'] = 'https://quaocuaso.cv'; headers['X-Title'] = 'So tay Han ngu 1'; }
   const { reasoning: noFast, ...extra } = m.params || {};
-  const base = { model: m.model, messages, temperature: 0.8, max_tokens: 900, ...extra };
+  const base = { model: m.model, messages, temperature: 0.8, max_tokens: 2000, ...extra };
   // params đặt một khoá là null để bỏ hẳn tham số đó (ví dụ {"temperature": null})
   for (const k of Object.keys(base)) if (base[k] === null) delete base[k];
   // Giảm mức suy luận để trả lời nhanh (params.reasoning=false để tắt); nhà cung cấp nào không nhận thì gửi lại không kèm.
@@ -308,11 +305,17 @@ async function callModel(m, messages, signal) {
     return { error: `HTTP ${r.status} ${body}`, http: r.status, status: r.status === 429 ? 'rate_limited' : 'error' };
   }
   const j = await r.json();
-  const content = j?.choices?.[0]?.message?.content;
+  const ch = j?.choices?.[0] || {};
+  const content = ch.message?.content;
   const u = j?.usage || {};
   const usage = { input_tokens: u.prompt_tokens ?? u.input_tokens ?? null, output_tokens: u.completion_tokens ?? u.output_tokens ?? null, total_tokens: u.total_tokens ?? null };
   const out = parseJSON(content);
-  if (!out) return { error: 'trả lời không đúng định dạng', http: r.status, status: 'bad_format', usage, raw: content };
+  if (!out) {
+    // Ghi rõ lý do: hết max_tokens (thường do model dùng hết token để suy nghĩ) hay trả lời sai JSON
+    const why = !content ? `nội dung rỗng, finish_reason=${ch.finish_reason ?? '?'}${ch.message?.reasoning || ch.message?.reasoning_content ? ', token dùng hết cho suy nghĩ' : ''}`
+      : `JSON hỏng, finish_reason=${ch.finish_reason ?? '?'}`;
+    return { error: 'trả lời không đúng định dạng (' + why + ')', http: r.status, status: 'bad_format', usage, raw: content ?? JSON.stringify(ch).slice(0, 4000) };
+  }
   return { out, usage, raw: content, http: r.status };
 }
 
@@ -391,7 +394,7 @@ export default async function handler(req, res) {
     const left = deadline - Date.now();
     if (left < 3000) break;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), Math.min(30000, left));
+    const timer = setTimeout(() => ctrl.abort(), Math.min(20000, left)); // tối đa 20 giây mỗi model để người dùng không phải chờ lâu
     const t0 = Date.now();
     try {
       const r = await callModel(m, messages, ctrl.signal);
