@@ -14,20 +14,16 @@ const PROVIDERS = {
   zai:        { base: 'https://api.z.ai/api/paas/v4',                           key: 'ZAI_API_KEY',          label: 'Z.ai' },
 };
 
-// Chuỗi model xếp theo CHẤT LƯỢNG: Artificial Analysis Intelligence Index v5.0.2 (16/12/2026).
-// Điểm bằng nhau thì ưu tiên model của lab Trung Quốc (tiếng Trung tự nhiên hơn).
 // Model vừa lỗi/hết lượt thì tạm bỏ qua; nhà cung cấp nào chưa có key thì tự bỏ qua.
 const DEFAULT_CHAIN = [
-  // gemini-3.8-flash tạm bỏ (free tier quá tải, 503/timeout 17/12/2026).
-  // Gemini free tier: khoảng 20 lượt/ngày, hết lượt (429) thì tự chuyển model sau.
-  // Gemini 3.x khuyên giữ temperature mặc định; suy nghĩ tính vào token ra nên nới max_tokens.
-  { name: 'gemini-4-hydrogen',     score: null, provider: 'gemini',      model: 'gemini-4-hydrogen', params: { temperature: null, max_tokens: 4096 } },
-  { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
-  // Groq free: 7–8K token/phút mỗi model nên dùng prompt rút gọn (compact). Z.ai: tắt suy nghĩ để trả lời nhanh.
-  { name: 'qwen3.8-27b',           score: null, provider: 'groq',        model: 'qwen/qwen3.8-27b', params: { compact: true } },
-  { name: 'gpt-oss-120b',          score: null, provider: 'groq',        model: 'openai/gpt-oss-120b', params: { compact: true, max_tokens: 1500 } },
-  { name: 'glm-4.7-flash',         score: null, provider: 'zai',         model: 'glm-4.7-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
-  { name: 'glm-4.5-flash',         score: null, provider: 'zai',         model: 'glm-4.5-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
+  // Xếp theo TỐC ĐỘ đo thực tế ngày 17/12/2026 (thời gian model trả lời).
+  // Groq free giới hạn 7–8K token/phút mỗi model nên dùng prompt rút gọn (compact); hết lượt thì tự chuyển model sau.
+  { name: 'gpt-oss-120b',          score: null, provider: 'groq',        model: 'openai/gpt-oss-120b', params: { compact: true, max_tokens: 1500 } },      // ~0,8 giây
+  { name: 'qwen3.8-27b',           score: null, provider: 'groq',        model: 'qwen/qwen3.8-27b', params: { compact: true } },                // ~2,4 giây
+  { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },  // ~3–5 giây
+  { name: 'glm-4.5-flash',         score: null, provider: 'zai',         model: 'glm-4.5-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },  // ~6,6 giây, có lúc quá 20 giây
+  { name: 'gemini-4-hydrogen',     score: null, provider: 'gemini',      model: 'gemini-4-hydrogen', params: { temperature: null, max_tokens: 4096 } },  // ~13,6 giây; free tier ít lượt/ngày
+  { name: 'glm-4.7-flash',         score: null, provider: 'zai',         model: 'glm-4.7-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },  // ~16 giây, hay báo quá tải
 ];
 
 // Trạng thái từng model trong instance: thời điểm được thử lại sau khi lỗi.
