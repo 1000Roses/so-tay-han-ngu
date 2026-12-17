@@ -1,5 +1,6 @@
 {
   "functions": {
-    "api/chat.js": { "maxDuration": 60, "includeFiles": "data.json" }
+    "api/chat.js": { "maxDuration": 60, "includeFiles": "data.json" },
+    "api/bench.js": { "maxDuration": 60, "includeFiles": "data.json" }
   }
 }

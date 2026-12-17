@@ -43,22 +43,17 @@ Tất cả bảng bật Row Level Security, không có policy công khai: chỉ 
 Biến môi trường cần thêm trên Vercel: `SUPABASE_SERVICE_ROLE_KEY` (hoặc `SUPABASE_SECRET_KEY`); `SUPABASE_URL` mặc định là https://ytvbxdgeixmjzysbsawc.supabase.co.
 Nếu Supabase lỗi, chatbot dùng chuỗi model ghi sẵn trong `api/chat.js`.
 
-## Tự cập nhật model miễn phí (GitHub Actions, mỗi giờ)
+## Tự cập nhật model miễn phí (scheduled task của Claude, mỗi giờ)
 
-`scripts/auto-models.mjs` chạy ở phút 17 mỗi giờ (`.github/workflows/auto-models.yml`):
+Một scheduled task trong Claude chạy mỗi giờ: AI đọc các repo GitHub về free LLM API mới cập nhật, tự quyết định
+model nào thêm, xoá, bật, tắt, xếp lại, và ghi lý do vào Supabase.
 
-1. Tìm repo GitHub có topic `free-llm-api`, `free-llm`, `free-ai-api`, `free-llm-apis`, `free-ai-models` cập nhật từ lần chạy thành công trước (lần đầu: 3 ngày).
-2. Model miễn phí được nhắc trong các repo đó và có thật trong `/models` của nhà cung cấp đã có key → thêm vào `llm_models` (tắt), đo thử, đạt thì tự bật. Nhà cung cấp chưa có key → ghi vào `llm_candidates` để tự đăng ký.
-3. Model hết miễn phí (nhà cung cấp báo 404 hết free, `campaign_ended`, 402...) → xoá hẳn. Quá tải tạm thời (429, 503, quá giờ) thì không xoá.
-4. Xếp lại `priority` theo thời gian trả lời 24 giờ qua, tính cả thời gian mất khi lỗi. Chậm (trung vị trên 15 giây) hoặc thành công dưới 50% → xuống cuối. Chỉ bật tối đa 10 model.
-
-Muốn giữ nguyên một model (không bị tool xoá, tắt hay đổi thứ tự): đặt `locked = true`. Model bạn tắt tay (`source = manual`, `enabled = false`) tool không bật lại.
-
-Xem kết quả: bảng `auto_runs` (mỗi lượt chạy), `llm_changes` (tool đã thêm/xoá/bật/tắt/đổi thứ tự gì), `llm_candidates`, view `llm_stats` (cột `nguon`: `thu_tu_dong` là lượt đo của tool).
-
-Secrets cần trong GitHub (Settings → Secrets and variables → Actions, hoặc `gh secret set TEN`):
-`SUPABASE_SECRET_KEY`, `GROQ_API_KEY`, `ZAI_API_KEY`, `GEMINI_API_KEY`, `TOKEN_HARBOR_API_KEY`, `OPENROUTER_API_KEY`.
-Chạy tay: tab Actions → "Tự cập nhật model miễn phí" → Run workflow (có tuỳ chọn chạy thử không ghi).
+- Đo tốc độ qua `GET /api/bench?id=<uuid>`: AI tạo "phiếu đo" trong bảng `bench_requests` (cần quyền Supabase),
+  phiếu dùng 1 lần và hết hạn sau 15 phút. `kind = 'bench'` gọi thử tối đa 6 model bằng prompt thật của 小林;
+  `kind = 'models'` lấy danh sách `/models` của một nhà cung cấp. API key luôn nằm trên Vercel.
+- `locked = true`: AI không đụng tới model đó. Model tắt tay (`source = manual`, `enabled = false`) AI không tự bật lại.
+- Xem kết quả: `auto_runs` (mỗi lượt), `llm_changes` (thay đổi kèm lý do), `llm_candidates` (nhà cung cấp mới chờ đăng ký),
+  view `llm_stats` (cột `nguon`: `thu_tu_dong` là lượt đo của AI).
 
 ## File
 
