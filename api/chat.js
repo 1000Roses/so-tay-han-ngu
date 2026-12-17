@@ -9,8 +9,6 @@ import { sb, hasSupabase, clientIp } from './_supabase.js';
 const PROVIDERS = {
   aihubmix:   { base: 'https://aihubmix.com/v1',                                key: 'AIHUBMIX_API_KEY',     label: 'AIHubMix' },
   tokenharbor:{ base: 'https://tokenharbor.ai/v1',                              key: 'TOKEN_HARBOR_API_KEY', label: 'Token Harbor' },
-  nvidia:     { base: 'https://integrate.api.nvidia.com/v1',                    key: 'NVIDIA_API_KEY',       label: 'NVIDIA NIM' },
-  dashscope:  { base: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', key: 'DASHSCOPE_API_KEY',    label: 'Alibaba Model Studio' },
   openrouter: { base: 'https://openrouter.ai/api/v1',                           key: 'OPENROUTER_API_KEY',   label: 'OpenRouter' },
 };
 
@@ -25,12 +23,8 @@ const DEFAULT_CHAIN = [
   { name: 'muse-ember-1.1',        score: 41,   provider: 'aihubmix',    model: 'muse-ember-1.1-free' },
   { name: 'muse-ember-1.1',        score: 41,   provider: 'openrouter',  model: 'meta/muse-ember-1.1:free' },
   { name: 'mimo-v2.6-pro',         score: 29.9, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-pro-free' },
-  { name: 'minimax-m3.1-flash',    score: 29.1, provider: 'nvidia',      model: 'minimaxai/minimax-m3.1-flash' },
-  { name: 'qwen3.8-flash',         score: 28.5, provider: 'dashscope',   model: 'qwen3.8-flash' },
   { name: 'glm-5.3-flash',         score: 27.7, provider: 'aihubmix',    model: 'coding-glm-5.3-flash-free' },
-  { name: 'glm-5.3-flash',         score: 27.7, provider: 'nvidia',      model: 'z-ai/glm-5.3-flash' },
   { name: 'mimo-v2.6-flash',       score: 26.8, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-flash-free' },
-  { name: 'deepseek-v4-pro',       score: 23.1, provider: 'dashscope',   model: 'deepseek-v4-pro' },
   { name: 'nemotron-3.5-super-vl', score: 13.6, provider: 'openrouter',  model: 'nvidia/nemotron-3.5-super-vl:free' },
 ];
 
