@@ -10,12 +10,16 @@ const PROVIDERS = {
   aihubmix:   { base: 'https://aihubmix.com/v1',                                key: 'AIHUBMIX_API_KEY',     label: 'AIHubMix' },
   tokenharbor:{ base: 'https://tokenharbor.ai/v1',                              key: 'TOKEN_HARBOR_API_KEY', label: 'Token Harbor' },
   openrouter: { base: 'https://openrouter.ai/api/v1',                           key: 'OPENROUTER_API_KEY',   label: 'OpenRouter' },
+  gemini:     { base: 'https://generativelanguage.googleapis.com/v1beta/openai', key: 'GEMINI_API_KEY',       label: 'Google AI Studio' },
 };
 
 // Chuỗi model xếp theo CHẤT LƯỢNG: Artificial Analysis Intelligence Index v5.0.2 (16/12/2026).
 // Điểm bằng nhau thì ưu tiên model của lab Trung Quốc (tiếng Trung tự nhiên hơn).
 // Model vừa lỗi/hết lượt thì tạm bỏ qua; nhà cung cấp nào chưa có key thì tự bỏ qua.
 const DEFAULT_CHAIN = [
+  // Gemini free tier: khoảng 20 lượt/ngày, hết lượt (429) thì tự chuyển model sau.
+  // Gemini 3.x khuyên giữ temperature mặc định; suy nghĩ tính vào token ra nên nới max_tokens.
+  { name: 'gemini-3.8-flash',      score: null, provider: 'gemini',      model: 'gemini-3.8-flash', params: { temperature: null, max_tokens: 4096 } },
   { name: 'glm-5.4',               score: 41.7, provider: 'aihubmix',    model: 'coding-glm-5.4-free' },
   { name: 'glm-latest',            score: null, provider: 'aihubmix',    model: 'glm-latest-free' },
   { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
@@ -291,6 +295,8 @@ async function callModel(m, messages, signal) {
   if (m.provider === 'openrouter') { headers['HTTP-Referer'] = 'https://quaocuaso.cv'; headers['X-Title'] = 'So tay Han ngu 1'; }
   const { reasoning: noFast, ...extra } = m.params || {};
   const base = { model: m.model, messages, temperature: 0.8, max_tokens: 900, ...extra };
+  // params đặt một khoá là null để bỏ hẳn tham số đó (ví dụ {"temperature": null})
+  for (const k of Object.keys(base)) if (base[k] === null) delete base[k];
   // Giảm mức suy luận để trả lời nhanh (params.reasoning=false để tắt); nhà cung cấp nào không nhận thì gửi lại không kèm.
   const fast = noFast === false ? {} : m.provider === 'openrouter' ? { reasoning: { effort: 'low', exclude: true } } : { reasoning_effort: 'low' };
   const send = body => fetch(`${m.base}/chat/completions`, { method: 'POST', headers, signal, body: JSON.stringify(body) });

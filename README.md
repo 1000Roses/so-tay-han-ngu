@@ -25,6 +25,7 @@ npx vercel env add AIHUBMIX_API_KEY production
 | `AIHUBMIX_API_KEY` | aihubmix.com | glm-latest-free, muse-ember-1.1-free; dự phòng: coding-glm-5.4-free, mimo, glm-5.3-flash |
 | `TOKEN_HARBOR_API_KEY` | tokenharbor.ai | deepseek-v4.1-flash:free, muse-ember-1.1:free (phải bật route :free trong dashboard) |
 | `OPENROUTER_API_KEY` | openrouter.ai | meta/muse-ember-1.1:free, nemotron-3.5-super-vl:free |
+| `GEMINI_API_KEY` | aistudio.google.com/app/apikey (không gắn thẻ thanh toán) | gemini-3.8-flash, free tier khoảng 20 lượt/ngày |
 
 Có thể đổi chuỗi model bằng biến `CHAT_CHAIN` (JSON, cùng dạng `DEFAULT_CHAIN` trong `api/chat.js`).
 
