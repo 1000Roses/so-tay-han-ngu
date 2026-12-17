@@ -23,9 +23,9 @@ const DEFAULT_CHAIN = [
   // Gemini 3.x khuyên giữ temperature mặc định; suy nghĩ tính vào token ra nên nới max_tokens.
   { name: 'gemini-4-hydrogen',     score: null, provider: 'gemini',      model: 'gemini-4-hydrogen', params: { temperature: null, max_tokens: 4096 } },
   { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
-  // Groq: 8K token/phút, 200K token/ngày mỗi model. Z.ai: tắt suy nghĩ để trả lời nhanh.
-  { name: 'qwen3.8-27b',           score: null, provider: 'groq',        model: 'qwen/qwen3.8-27b' },
-  { name: 'gpt-oss-120b',          score: null, provider: 'groq',        model: 'openai/gpt-oss-120b', params: { max_tokens: 2048 } },
+  // Groq free: 7–8K token/phút mỗi model nên dùng prompt rút gọn (compact). Z.ai: tắt suy nghĩ để trả lời nhanh.
+  { name: 'qwen3.8-27b',           score: null, provider: 'groq',        model: 'qwen/qwen3.8-27b', params: { compact: true } },
+  { name: 'gpt-oss-120b',          score: null, provider: 'groq',        model: 'openai/gpt-oss-120b', params: { compact: true, max_tokens: 1500 } },
   { name: 'glm-4.7-flash',         score: null, provider: 'zai',         model: 'glm-4.7-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
   { name: 'glm-4.5-flash',         score: null, provider: 'zai',         model: 'glm-4.5-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
 ];
@@ -83,8 +83,9 @@ function book() {
   const byLesson = {};
   for (const l of d.lessons) {
     const own = l.vocab.map(v => `${v.zh.replace(/[（）()]/g, '')}|${v.py}|${v.vi}`);
+    const ownShort = l.vocab.map(v => `${v.zh.replace(/[（）()]/g, '')}|${v.vi}`);
     const ext = l.ext.words.map(w => `${w.zh}|${w.py}|${w.vi}`);
-    byLesson[l.n] = { title: `${l.zh} (${l.vi})`, topic: l.ext.topic, own, ext };
+    byLesson[l.n] = { title: `${l.zh} (${l.vi})`, topic: l.ext.topic, own, ownShort, ext };
   }
   const gram = d.gram.gram.map(g => `- ${g.t}: ${g.f}`).join('\n');
   const parts = d.gram.part.map(p => `- ${p.zh} (${p.py}): ${p.uses.map(u => u.t).join('; ')}`).join('\n');
@@ -92,15 +93,18 @@ function book() {
   return BOOK;
 }
 
-function vocabBlock(focus) {
+// compact: bản rút gọn cho nhà cung cấp giới hạn token/phút thấp (Groq free): bỏ pinyin và từ mở rộng,
+// chỉ giữ từ mở rộng của bài đang học.
+function vocabBlock(focus, compact = false) {
   const { byLesson } = book();
   return Object.entries(byLesson).map(([n, l]) => {
     const star = +n === focus ? ' ★ BÀI ĐANG HỌC, ƯU TIÊN DÙNG' : '';
+    if (compact && +n !== focus) return `# Bài ${n}${star}: ${l.ownShort.join('; ')}`;
     return `# Bài ${n}: ${l.title}${star}\n${l.own.join('; ')}\n(chủ đề mở rộng: ${l.topic}) ${l.ext.join('; ')}`;
   }).join('\n');
 }
 
-function systemPrompt({ mode, lesson, profile }) {
+function systemPrompt({ mode, lesson, profile, compact = false }) {
   const { gram, parts, byLesson } = book();
   const focus = mode === 'lesson' ? lesson : 0;
   const roleLine = mode === 'lesson' && byLesson[lesson]
@@ -133,8 +137,8 @@ ${gram}
 Trợ từ:
 ${parts}
 
-DANH SÁCH TỪ (chữ Hán|pinyin|nghĩa):
-${vocabBlock(focus)}`;
+DANH SÁCH TỪ (chữ Hán|pinyin|nghĩa${compact ? '; các bài khác chỉ ghi chữ Hán|nghĩa' : ''}):
+${vocabBlock(focus, compact)}`;
 }
 
 
@@ -291,7 +295,7 @@ async function callModel(m, messages, signal) {
   if (!m.base || !key) return { skip: 'thiếu key ' + (m.keyEnv || m.provider) };
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` };
   if (m.provider === 'openrouter') { headers['HTTP-Referer'] = 'https://quaocuaso.cv'; headers['X-Title'] = 'So tay Han ngu 1'; }
-  const { reasoning: noFast, ...extra } = m.params || {};
+  const { reasoning: noFast, compact: _compact, ...extra } = m.params || {};
   const base = { model: m.model, messages, temperature: 0.8, max_tokens: 2000, ...extra };
   // params đặt một khoá là null để bỏ hẳn tham số đó (ví dụ {"temperature": null})
   for (const k of Object.keys(base)) if (base[k] === null) delete base[k];
@@ -382,6 +386,13 @@ export default async function handler(req, res) {
     ...history,
     { role: 'user', content: userContent(text) },
   ];
+  // Bản rút gọn (params.compact = true): prompt ngắn hơn và chỉ 6 tin gần nhất, cho nhà cung cấp giới hạn token/phút thấp
+  let compactMsgs = null;
+  const messagesFor = m => !m.params?.compact ? messages : (compactMsgs ||= [
+    { role: 'system', content: systemPrompt({ mode, lesson, profile, compact: true }) },
+    ...history.slice(-6),
+    { role: 'user', content: userContent(text) },
+  ]);
 
   const tried = [], logs = [];
   const requestId = randomUUID();
@@ -397,7 +408,7 @@ export default async function handler(req, res) {
     const timer = setTimeout(() => ctrl.abort(), Math.min(20000, left)); // tối đa 20 giây mỗi model để người dùng không phải chờ lâu
     const t0 = Date.now();
     try {
-      const r = await callModel(m, messages, ctrl.signal);
+      const r = await callModel(m, messagesFor(m), ctrl.signal);
       if (r.skip) { tried.push(`${m.name}@${m.provider}: ${r.skip}`); continue; }
       const ms = Date.now() - t0;
       if (r.error) {
