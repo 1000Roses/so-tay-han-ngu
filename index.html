@@ -382,6 +382,7 @@ body.novi .cbv{display:none}
 <button id="cbFab" hidden aria-label="Mở chat với 小林"><b>林</b><i></i></button>
 <section id="cb" hidden role="dialog" aria-label="Trò chuyện với 小林">
  <div class="cbh"><div class="cbav">林</div><div class="nm"><b>小林 <span style="font-weight:400;opacity:.85">Xiǎo Lín</span></b><small>Bạn chat người Bắc Kinh. Gõ pinyin để nói chuyện</small></div>
+  <button id="cbFb" aria-label="Góp ý cho nhà phát triển" title="Góp ý cho nhà phát triển" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
   <button id="cbProf" aria-label="Hồ sơ bot ghi nhớ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
   <button id="cbClose" aria-label="Đóng chat"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="cbbar">Chế độ <select id="cbMode" aria-label="Chế độ trò chuyện"><option value="general">Trò chuyện chung</option></select></div>
@@ -390,10 +391,52 @@ body.novi .cbv{display:none}
  <div class="cbp" id="cbP" hidden><div class="in"><h4>小林 nhớ gì về bạn</h4><p>Những điều bạn kể được lưu trên trình duyệt này và gửi kèm mỗi tin nhắn tới model AI để 小林 nhớ bạn. Xóa dòng nào thì 小林 quên dòng đó.</p><ul id="cbPl"></ul></div>
   <div class="ft"><button id="cbPback">Quay lại chat</button><button class="dz" id="cbClear">Xóa lịch sử chat</button><button class="dz" id="cbForget">Quên hết</button></div></div>
 </section>
+
+<style>
+.fbrow{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fbrow span{flex:1 1 420px}
+.fbbtn{padding:10px 18px;border-radius:999px;background:var(--pine);color:#fff;font-size:14px;font-weight:600;min-height:44px}
+.fbbtn:hover{filter:brightness(1.12)}
+#fb{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(5,20,14,.45)}
+#fb[hidden]{display:none}
+#fb form{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:cbIn .2s ease}
+#fb h2{margin:0 0 4px;font-size:22px}
+#fb p.d{margin:0 0 16px;color:var(--mute);font-size:14.5px}
+#fb label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+#fb input,#fb select,#fb textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#fb textarea{min-height:140px;resize:vertical;line-height:1.5}
+#fb input:focus,#fb select:focus,#fb textarea:focus{outline:none;border-color:var(--seal)}
+#fb [aria-invalid=true]{border-color:var(--seal)}
+#fb .cnt{font-size:12.5px;color:var(--mute);text-align:right;margin-top:4px}
+#fb .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#fb .msg{min-height:22px;font-size:14px;margin:10px 0 0}
+#fb .msg.err{color:var(--seal)}#fb .msg.ok{color:var(--t3);font-weight:600}
+#fb .act{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+#fb .act button{padding:11px 18px;border-radius:10px;font-size:15px;font-weight:600;min-height:44px}
+#fb .act .pri{background:var(--seal);color:#fff}
+#fb .act .pri:disabled{opacity:.55}
+#fb .act .sec{border:1px solid var(--line)}
+</style>
+<div id="fb" hidden role="dialog" aria-modal="true" aria-labelledby="fbT">
+ <form id="fbForm" novalidate>
+  <h2 id="fbT">Góp ý cho trang</h2>
+  <p class="d">Bạn muốn trang có thêm gì, thấy lỗi ở đâu hay nội dung bài nào chưa đúng? Góp ý được gửi thẳng tới người làm trang.</p>
+  <label for="fbEmail">Email của bạn</label>
+  <input id="fbEmail" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="ban@vidu.com">
+  <label for="fbCat">Loại góp ý</label>
+  <select id="fbCat"><option value="de_xuat">Đề xuất tính năng</option><option value="bao_loi">Báo lỗi</option><option value="noi_dung_sai">Nội dung bài học chưa đúng</option><option value="khac">Khác</option></select>
+  <label for="fbText">Nội dung</label>
+  <textarea id="fbText" required minlength="10" maxlength="2000" placeholder="Ví dụ: Mong có thêm phần luyện nghe cho bài 8..."></textarea>
+  <div class="cnt"><span id="fbCnt">0</span>/2000</div>
+  <div class="hp" aria-hidden="true"><label>Website<input id="fbHp" tabindex="-1" autocomplete="off"></label></div>
+  <div class="msg" id="fbMsg" role="status"></div>
+  <div class="act"><button type="button" class="sec" id="fbCancel">Đóng</button><button type="submit" class="pri" id="fbSend">Gửi góp ý</button></div>
+ </form>
+</div>
 <div id="veil"></div>
 <div id="pop" role="dialog" aria-modal="true" aria-label="Thông tin từ"></div>
 <div id="toast" role="status"></div>
-<footer style="border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px"><div class="wrap">Nội dung theo Giáo trình Hán ngữ 1, tập 1 quyển thượng (bài 1 đến 15). Dữ liệu nét chữ và cấu tạo từ Make Me a Hanzi; giọng đọc dùng giọng tiếng Trung có sẵn trên thiết bị.</div></footer>
+<footer style="border-top:1px solid var(--line);padding:22px 0 110px;color:var(--mute);font-size:14px"><div class="wrap fbrow"><span>Nội dung theo Giáo trình Hán ngữ 1, tập 1 quyển thượng (bài 1 đến 15). Dữ liệu nét chữ và cấu tạo từ Make Me a Hanzi; giọng đọc dùng giọng tiếng Trung có sẵn trên thiết bị.</span><button class="fbbtn" id="fbOpen" hidden>Góp ý cho trang</button></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
 <script src="data.js"></script><script>window.HN_LOCAL=1</script>
@@ -702,7 +745,7 @@ document.addEventListener('click',e=>{
  if(!t.closest('.search'))$('#res').classList.remove('on');
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if($('#pop').classList.contains('on'))closePop();else if($('#cb')&&!$('#cb').hidden&&!$('#res').classList.contains('on'))cbOpen(false);else $('#res').classList.remove('on');return}
+ if(e.key==='Escape'){if(!$('#fb').hidden){fbClose();return}if($('#pop').classList.contains('on'))closePop();else if($('#cb')&&!$('#cb').hidden&&!$('#res').classList.contains('on'))cbOpen(false);else $('#res').classList.remove('on');return}
  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}
  if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('vr')||e.target.classList.contains('tc'))){e.preventDefault();openPop(e.target.dataset.w,e.target)}
 });
@@ -800,7 +843,7 @@ async function cbSend(text){
  let uid=ls('hn1-uid');if(!uid){uid=Math.random().toString(36).slice(2)+Date.now().toString(36);ls('hn1-uid',uid)}
  const mv=$('#cbMode').value;
  try{
-  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-19),profile:CB.prof,mode:mv==='general'?'general':'lesson',lesson:mv==='general'?cur||1:+mv,uid})});
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-19),profile:CB.prof,mode:mv==='general'?'general':'lesson',lesson:mv==='general'?cur||1:+mv,uid,user_id:uid})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.reply){CB.hist.push({role:'note',text:j.error||'Không kết nối được 小林. Thử lại sau nhé.'})}
   else{um.understood=j.understood;(j.new_words||[]).forEach(w=>{cbAddWord(w);if(!CB.words.some(x=>x.zh===w.zh))CB.words.push(w)});
@@ -834,6 +877,41 @@ async function initChat(){
  $('#cbForget').onclick=()=>{CB.prof=[];CB.hist=[];cbSave();cbProfRender()};
 }
 
+
+/* ---------- góp ý ---------- */
+function fbOpen(){
+ const f=$('#fb');f.hidden=false;$('#fbMsg').textContent='';$('#fbMsg').className='msg';
+ const em=ls('hn1-fbemail');if(em&&!$('#fbEmail').value)$('#fbEmail').value=em;
+ setTimeout(()=>($('#fbEmail').value?$('#fbText'):$('#fbEmail')).focus(),30);
+}
+function fbClose(){$('#fb').hidden=true}
+async function fbSend(e){
+ e.preventDefault();
+ const email=$('#fbEmail').value.trim(),content=$('#fbText').value.trim(),msg=$('#fbMsg');
+ $('#fbEmail').removeAttribute('aria-invalid');$('#fbText').removeAttribute('aria-invalid');
+ const bad=(id,t)=>{$(id).setAttribute('aria-invalid','true');$(id).focus();msg.className='msg err';msg.textContent=t};
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return bad('#fbEmail','Email chưa đúng định dạng.');
+ if(content.length<10)return bad('#fbText','Nội dung góp ý cần ít nhất 10 ký tự.');
+ let uid=ls('hn1-uid');if(!uid){uid=Math.random().toString(36).slice(2)+Date.now().toString(36);ls('hn1-uid',uid)}
+ $('#fbSend').disabled=true;msg.className='msg';msg.textContent='Đang gửi…';
+ try{
+  const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,content,category:$('#fbCat').value,page:location.hash||'#bai-1',user_id:uid,website:$('#fbHp').value})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){ls('hn1-fbemail',email);$('#fbText').value='';$('#fbCnt').textContent='0';msg.className='msg ok';msg.textContent='Đã gửi góp ý, cảm ơn bạn! 💚';setTimeout(fbClose,1800)}
+  else{if(j.field)$(j.field==='email'?'#fbEmail':'#fbText').setAttribute('aria-invalid','true');msg.className='msg err';msg.textContent=j.error||'Chưa gửi được góp ý. Bạn thử lại sau nhé.'}
+ }catch(_){msg.className='msg err';msg.textContent='Mất kết nối mạng. Bạn thử lại sau nhé.'}
+ $('#fbSend').disabled=false;
+}
+async function initFeedback(){
+ if(!/^https?:$/.test(location.protocol)||/claude|anthropic/i.test(location.hostname))return;
+ try{const r=await fetch('/api/feedback');if(!r.ok)return;const j=await r.json();if(!j.ready)return}catch(_){return}
+ $('#fbOpen').hidden=false;$('#cbFb').hidden=false;
+ $('#fbOpen').onclick=fbOpen;$('#cbFb').onclick=fbOpen;$('#fbCancel').onclick=fbClose;
+ $('#fb').addEventListener('click',e=>{if(e.target.id==='fb')fbClose()});
+ $('#fbForm').onsubmit=fbSend;
+ $('#fbText').oninput=e=>{$('#fbCnt').textContent=e.target.value.length};
+}
+
 /* ---------- load ---------- */
 $('#text').innerHTML='<div id="load">Đang tải dữ liệu bài học…</div>';
 (window.HN_DATA?Promise.resolve(window.HN_DATA):fetch('data.json').then(r=>r.json())).then(d=>{
@@ -843,6 +921,7 @@ $('#text').innerHTML='<div id="load">Đang tải dữ liệu bài học…</div>
  const t=new Date();heroI=(t.getFullYear()*372+t.getMonth()*31+t.getDate())%heroList.length;
   hero();
  initChat();
+ initFeedback();
 }).catch(()=>{$('#text').innerHTML='<div id="load">Không tải được dữ liệu. Hãy tải lại trang.</div>'});
 }
 </script>

@@ -30,6 +30,20 @@ npx vercel env add AIHUBMIX_API_KEY production
 
 Có thể đổi chuỗi model bằng biến `CHAT_CHAIN` (JSON, cùng dạng `DEFAULT_CHAIN` trong `api/chat.js`).
 
+## Supabase (project Han-Ngu)
+
+| Bảng | Dùng để |
+|---|---|
+| `llm_providers` | Nhà cung cấp: base_url, tên biến chứa API key trên Vercel, bật/tắt |
+| `llm_models` | Chuỗi model: `priority` nhỏ gọi trước, `enabled` bật/tắt, `params` (JSON) tùy chỉnh temperature, max_tokens, `{"reasoning": false}` để tắt giảm suy luận. Chatbot nạp lại sau khoảng 1 phút |
+| `llm_logs` | Mỗi lần gọi model: trạng thái, thời gian phản hồi, token vào/ra, IP, user_id, tin nhắn, câu trả lời |
+| `llm_stats` (view) | Thống kê theo ngày, nhà cung cấp, model: số lượt, tỷ lệ thành công, thời gian trung bình và p90, token |
+| `feedback` | Góp ý từ trang: email, loại, nội dung, trang đang xem, `status` (moi / da_xem / da_xu_ly) |
+
+Tất cả bảng bật Row Level Security, không có policy công khai: chỉ server (Vercel) đọc ghi được bằng secret key.
+Biến môi trường cần thêm trên Vercel: `SUPABASE_SERVICE_ROLE_KEY` (hoặc `SUPABASE_SECRET_KEY`); `SUPABASE_URL` mặc định là https://ytvbxdgeixmjzysbsawc.supabase.co.
+Nếu Supabase lỗi, chatbot dùng chuỗi model ghi sẵn trong `api/chat.js`.
+
 ## File
 
 - `index.html`: trang web

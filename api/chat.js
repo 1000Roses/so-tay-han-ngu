@@ -3,6 +3,8 @@
 // API key đặt trong Vercel → Settings → Environment Variables. Thiếu key nào thì bỏ qua nhà cung cấp đó.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { sb, hasSupabase, clientIp } from './_supabase.js';
 
 const PROVIDERS = {
   aihubmix:   { base: 'https://aihubmix.com/v1',                                key: 'AIHUBMIX_API_KEY',     label: 'AIHubMix' },
@@ -35,10 +37,9 @@ const DEFAULT_CHAIN = [
 // Trạng thái từng model trong instance: thời điểm được thử lại sau khi lỗi.
 const STATS = new Map();
 const sid = m => m.provider + '|' + m.model;
-function ordered() {
-  // Giữ nguyên thứ tự chất lượng; model đang bị tạm bỏ qua thì dời xuống cuối.
+function ordered(c) {
+  // Giữ nguyên thứ tự ưu tiên; model đang bị tạm bỏ qua thì dời xuống cuối.
   const now = Date.now();
-  const c = chain();
   return [...c.filter(m => !((STATS.get(sid(m)) || {}).until > now)), ...c.filter(m => (STATS.get(sid(m)) || {}).until > now)];
 }
 function record(m, ok, ms, status) {
@@ -49,9 +50,33 @@ function record(m, ok, ms, status) {
   STATS.set(sid(m), st);
 }
 
-function chain() {
-  try { if (process.env.CHAT_CHAIN) return JSON.parse(process.env.CHAT_CHAIN); } catch {}
-  return DEFAULT_CHAIN;
+// Chuẩn hoá một dòng cấu hình thành { name, model, score, provider, label, base, keyEnv, params }
+function fromDefault(m) {
+  const p = PROVIDERS[m.provider] || {};
+  return { name: m.name, model: m.model, score: m.score ?? null, provider: m.provider, label: p.label || m.provider,
+    base: m.base || p.base, keyEnv: m.keyEnv || p.key, params: m.params || {} };
+}
+// Chuỗi model: đọc từ Supabase (bảng llm_models + llm_providers), cache 60 giây.
+// Supabase lỗi hoặc chưa cấu hình → dùng CHAT_CHAIN (env) hoặc DEFAULT_CHAIN trong code.
+let CHAIN_CACHE = { at: 0, list: null, source: '' };
+async function chain() {
+  if (CHAIN_CACHE.list && Date.now() - CHAIN_CACHE.at < 60000) return CHAIN_CACHE.list;
+  if (hasSupabase()) {
+    try {
+      const rows = await sb('llm_models?select=priority,name,model_id,score,params,provider:llm_providers(id,label,base_url,api_key_env,enabled)&enabled=eq.true&order=priority.asc,id.asc', { timeout: 2500 });
+      const list = (rows || []).filter(r => r.provider && r.provider.enabled).map(r => ({
+        name: r.name, model: r.model_id, score: r.score, provider: r.provider.id, label: r.provider.label,
+        base: r.provider.base_url.replace(/\/$/, ''), keyEnv: r.provider.api_key_env, params: r.params || {},
+      }));
+      if (list.length) { CHAIN_CACHE = { at: Date.now(), list, source: 'supabase' }; return list; }
+    } catch (e) { console.error('Không đọc được cấu hình model từ Supabase:', e.message); }
+  }
+  let list = DEFAULT_CHAIN;
+  try { if (process.env.CHAT_CHAIN) list = JSON.parse(process.env.CHAT_CHAIN); } catch {}
+  list = list.map(fromDefault);
+  // Lỗi Supabase thì chỉ cache 10 giây để sớm thử lại
+  CHAIN_CACHE = { at: Date.now() - 50000, list, source: 'code' };
+  return list;
 }
 
 // ---------- Từ vựng và ngữ pháp của sách (đọc một lần cho mỗi instance) ----------
@@ -266,26 +291,39 @@ function parseJSON(text) {
 }
 
 async function callModel(m, messages, signal) {
-  const p = PROVIDERS[m.provider] || (m.base && { base: m.base, key: m.keyEnv, label: m.provider });
-  const key = p && process.env[p.key];
-  if (!key) return { skip: 'thiếu key ' + (p ? p.key : m.provider) };
+  const key = m.keyEnv && process.env[m.keyEnv];
+  if (!m.base || !key) return { skip: 'thiếu key ' + (m.keyEnv || m.provider) };
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` };
   if (m.provider === 'openrouter') { headers['HTTP-Referer'] = 'https://quaocuaso.cv'; headers['X-Title'] = 'So tay Han ngu 1'; }
-  const base = { model: m.model, messages, temperature: 0.8, max_tokens: 900 };
-  // Giảm mức suy luận để trả lời nhanh; nhà cung cấp nào không nhận tham số này thì gửi lại không kèm.
-  const fast = m.provider === 'openrouter' ? { reasoning: { effort: 'low', exclude: true } } : { reasoning_effort: 'low' };
-  const send = body => fetch(`${p.base}/chat/completions`, { method: 'POST', headers, signal, body: JSON.stringify(body) });
+  const { reasoning: noFast, ...extra } = m.params || {};
+  const base = { model: m.model, messages, temperature: 0.8, max_tokens: 900, ...extra };
+  // Giảm mức suy luận để trả lời nhanh (params.reasoning=false để tắt); nhà cung cấp nào không nhận thì gửi lại không kèm.
+  const fast = noFast === false ? {} : m.provider === 'openrouter' ? { reasoning: { effort: 'low', exclude: true } } : { reasoning_effort: 'low' };
+  const send = body => fetch(`${m.base}/chat/completions`, { method: 'POST', headers, signal, body: JSON.stringify(body) });
   let r = await send({ ...base, ...fast });
-  if (r.status === 400 || r.status === 422) r = await send(base);
+  if ((r.status === 400 || r.status === 422) && Object.keys(fast).length) r = await send(base);
   if (!r.ok) {
-    const body = (await r.text()).slice(0, 200);
-    return { error: `HTTP ${r.status} ${body}`, status: r.status };
+    const body = (await r.text()).slice(0, 300);
+    return { error: `HTTP ${r.status} ${body}`, http: r.status, status: r.status === 429 ? 'rate_limited' : 'error' };
   }
   const j = await r.json();
   const content = j?.choices?.[0]?.message?.content;
+  const u = j?.usage || {};
+  const usage = { input_tokens: u.prompt_tokens ?? u.input_tokens ?? null, output_tokens: u.completion_tokens ?? u.output_tokens ?? null, total_tokens: u.total_tokens ?? null };
   const out = parseJSON(content);
-  if (!out) return { error: 'trả lời không đúng định dạng' };
-  return { out };
+  if (!out) return { error: 'trả lời không đúng định dạng', http: r.status, status: 'bad_format', usage, raw: content };
+  return { out, usage, raw: content, http: r.status };
+}
+
+// Ghi log các lần gọi model vào Supabase (đợi tối đa 2 giây, lỗi thì bỏ qua)
+const LOG_COLS = ['request_id', 'attempt', 'provider_id', 'model_id', 'model_name', 'status', 'http_status', 'error', 'latency_ms',
+  'input_tokens', 'output_tokens', 'total_tokens', 'user_id', 'ip', 'mode', 'lesson', 'user_message', 'reply', 'raw_output'];
+async function saveLogs(list) {
+  if (!list.length || !hasSupabase()) return;
+  // PostgREST yêu cầu mọi dòng trong một lần ghi có cùng bộ cột
+  const rows = list.map(r => Object.fromEntries(LOG_COLS.map(k => [k, r[k] ?? null])));
+  try { await sb('llm_logs', { method: 'POST', body: rows, prefer: 'return=minimal', timeout: 2000 }); }
+  catch (e) { console.error('Không ghi được llm_logs:', e.message); }
 }
 
 function sanitize(o) {
@@ -313,16 +351,17 @@ function userContent(text) {
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     // Cho trang biết chatbot đã sẵn sàng (có ít nhất 1 key) – không lộ key.
-    const ready = chain().some(m => { const p = PROVIDERS[m.provider] || { key: m.keyEnv }; return !!process.env[p.key]; });
-    return res.status(200).json({ ready });
+    const list = await chain();
+    const ready = list.some(m => m.keyEnv && process.env[m.keyEnv]);
+    return res.status(200).json({ ready, config: CHAIN_CACHE.source, logging: hasSupabase() });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
   body = body || {};
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  const uid = String(body.uid || '').slice(0, 64);
+  const ip = clientIp(req) || 'unknown';
+  const uid = String(body.user_id || body.uid || '').slice(0, 64);
   if (limited(ip + '|' + uid)) return res.status(429).json({ error: 'Bạn gửi nhanh quá, đợi một chút nhé (tối đa 5 tin mỗi giây).' });
 
   const text = String(body.message || '').trim().slice(0, 500);
@@ -340,9 +379,14 @@ export default async function handler(req, res) {
     { role: 'user', content: userContent(text) },
   ];
 
-  const tried = [];
+  const tried = [], logs = [];
+  const requestId = randomUUID();
+  const log = (m, status, extra = {}) => logs.push({
+    request_id: requestId, attempt: logs.length + 1, provider_id: m.provider, model_id: m.model, model_name: m.name,
+    status, user_id: uid || null, ip, mode, lesson: mode === 'lesson' ? lesson : null, user_message: text, ...extra,
+  });
   const deadline = Date.now() + 55000;
-  for (const m of ordered()) {
+  for (const m of ordered(await chain())) {
     const left = deadline - Date.now();
     if (left < 3000) break;
     const ctrl = new AbortController();
@@ -351,19 +395,26 @@ export default async function handler(req, res) {
     try {
       const r = await callModel(m, messages, ctrl.signal);
       if (r.skip) { tried.push(`${m.name}@${m.provider}: ${r.skip}`); continue; }
-      if (r.error) { record(m, false, 0, r.status); tried.push(`${m.name}@${m.provider}: ${r.error}`); continue; }
       const ms = Date.now() - t0;
+      if (r.error) {
+        record(m, false, 0, r.http);
+        log(m, r.status, { http_status: r.http ?? null, error: r.error.slice(0, 300), latency_ms: ms, ...(r.usage || {}), raw_output: r.raw ? String(r.raw).slice(0, 4000) : null });
+        tried.push(`${m.name}@${m.provider}: ${r.error.slice(0, 120)}`);
+        continue;
+      }
       record(m, true, ms);
-      return res.status(200).json({
-        ...sanitize(r.out),
-        model: { name: m.name, score: m.score, provider: (PROVIDERS[m.provider] || { label: m.provider }).label, ms },
-      });
+      const out = sanitize(r.out);
+      log(m, 'ok', { http_status: r.http, latency_ms: ms, ...r.usage, reply: out.reply, raw_output: String(r.raw || '').slice(0, 4000) });
+      await saveLogs(logs);
+      return res.status(200).json({ ...out, model: { name: m.name, score: m.score, provider: m.label, ms } });
     } catch (e) {
       const to = e.name === 'AbortError';
       record(m, false, 0, to ? 'timeout' : 0);
+      log(m, to ? 'timeout' : 'error', { error: (to ? 'quá thời gian' : e.message).slice(0, 300), latency_ms: Date.now() - t0 });
       tried.push(`${m.name}@${m.provider}: ${to ? 'quá thời gian' : e.message}`);
     } finally { clearTimeout(timer); }
   }
+  await saveLogs(logs);
   console.error('All models failed', tried);
   return res.status(503).json({ error: 'Các model miễn phí đang bận hoặc hết lượt. Bạn thử lại sau ít phút nhé.', tried });
 }
