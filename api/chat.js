@@ -10,6 +10,8 @@ const PROVIDERS = {
   tokenharbor:{ base: 'https://tokenharbor.ai/v1',                              key: 'TOKEN_HARBOR_API_KEY', label: 'Token Harbor' },
   openrouter: { base: 'https://openrouter.ai/api/v1',                           key: 'OPENROUTER_API_KEY',   label: 'OpenRouter' },
   gemini:     { base: 'https://generativelanguage.googleapis.com/v1beta/openai', key: 'GEMINI_API_KEY',       label: 'Google AI Studio' },
+  groq:       { base: 'https://api.groq.com/openai/v1',                         key: 'GROQ_API_KEY',         label: 'Groq' },
+  zai:        { base: 'https://api.z.ai/api/paas/v4',                           key: 'ZAI_API_KEY',          label: 'Z.ai' },
 };
 
 // Chuỗi model xếp theo CHẤT LƯỢNG: Artificial Analysis Intelligence Index v5.0.2 (16/12/2026).
@@ -18,10 +20,16 @@ const PROVIDERS = {
 const DEFAULT_CHAIN = [
   // Gemini free tier: khoảng 20 lượt/ngày, hết lượt (429) thì tự chuyển model sau.
   // Gemini 3.x khuyên giữ temperature mặc định; suy nghĩ tính vào token ra nên nới max_tokens.
+  { name: 'gemini-4-hydrogen',     score: null, provider: 'gemini',      model: 'gemini-4-hydrogen', params: { temperature: null, max_tokens: 4096 } },
   { name: 'gemini-3.8-flash',      score: null, provider: 'gemini',      model: 'gemini-3.8-flash', params: { temperature: null, max_tokens: 4096 } },
   { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
   { name: 'muse-ember-1.1',        score: 41,   provider: 'tokenharbor', model: 'muse-ember-1.1:free' },
   { name: 'muse-ember-1.1',        score: 41,   provider: 'openrouter',  model: 'meta/muse-ember-1.1:free' },
+  // Groq: 8K token/phút, 200K token/ngày mỗi model. Z.ai: tắt suy nghĩ để trả lời nhanh.
+  { name: 'qwen3.8-27b',           score: null, provider: 'groq',        model: 'qwen/qwen3.8-27b' },
+  { name: 'gpt-oss-120b',          score: null, provider: 'groq',        model: 'openai/gpt-oss-120b', params: { max_tokens: 2048 } },
+  { name: 'glm-4.7-flash',         score: null, provider: 'zai',         model: 'glm-4.7-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
+  { name: 'glm-4.5-flash',         score: null, provider: 'zai',         model: 'glm-4.5-flash', params: { reasoning: false, thinking: { type: 'disabled' } } },
   { name: 'nemotron-3.5-super-vl', score: 13.6, provider: 'openrouter',  model: 'nvidia/nemotron-3.5-super-vl:free' },
 ];
 

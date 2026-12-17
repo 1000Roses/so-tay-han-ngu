@@ -23,7 +23,9 @@ npx vercel link        # chọn project so-tay-han-ngu
 |---|---|---|
 | `TOKEN_HARBOR_API_KEY` | tokenharbor.ai | deepseek-v4.1-flash:free, muse-ember-1.1:free (phải bật route :free trong dashboard) |
 | `OPENROUTER_API_KEY` | openrouter.ai | meta/muse-ember-1.1:free, nemotron-3.5-super-vl:free |
-| `GEMINI_API_KEY` | aistudio.google.com/app/apikey (không gắn thẻ thanh toán) | gemini-3.8-flash, free tier khoảng 20 lượt/ngày |
+| `GEMINI_API_KEY` | aistudio.google.com/app/apikey (không gắn thẻ thanh toán) | gemini-4-hydrogen, gemini-3.8-flash (free tier, lượt/ngày ít) |
+| `GROQ_API_KEY` | console.groq.com/keys | qwen3.8-27b, gpt-oss-120b |
+| `ZAI_API_KEY` | z.ai (mục API Keys) | glm-4.7-flash, glm-4.5-flash |
 
 Có thể đổi chuỗi model bằng biến `CHAT_CHAIN` (JSON, cùng dạng `DEFAULT_CHAIN` trong `api/chat.js`).
 
