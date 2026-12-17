@@ -7,7 +7,6 @@ import { randomUUID } from 'node:crypto';
 import { sb, hasSupabase, clientIp } from './_supabase.js';
 
 const PROVIDERS = {
-  aihubmix:   { base: 'https://aihubmix.com/v1',                                key: 'AIHUBMIX_API_KEY',     label: 'AIHubMix' },
   tokenharbor:{ base: 'https://tokenharbor.ai/v1',                              key: 'TOKEN_HARBOR_API_KEY', label: 'Token Harbor' },
   openrouter: { base: 'https://openrouter.ai/api/v1',                           key: 'OPENROUTER_API_KEY',   label: 'OpenRouter' },
   gemini:     { base: 'https://generativelanguage.googleapis.com/v1beta/openai', key: 'GEMINI_API_KEY',       label: 'Google AI Studio' },
@@ -20,15 +19,9 @@ const DEFAULT_CHAIN = [
   // Gemini free tier: khoảng 20 lượt/ngày, hết lượt (429) thì tự chuyển model sau.
   // Gemini 3.x khuyên giữ temperature mặc định; suy nghĩ tính vào token ra nên nới max_tokens.
   { name: 'gemini-3.8-flash',      score: null, provider: 'gemini',      model: 'gemini-3.8-flash', params: { temperature: null, max_tokens: 4096 } },
-  { name: 'glm-5.4',               score: 41.7, provider: 'aihubmix',    model: 'coding-glm-5.4-free' },
-  { name: 'glm-latest',            score: null, provider: 'aihubmix',    model: 'glm-latest-free' },
   { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
   { name: 'muse-ember-1.1',        score: 41,   provider: 'tokenharbor', model: 'muse-ember-1.1:free' },
-  { name: 'muse-ember-1.1',        score: 41,   provider: 'aihubmix',    model: 'muse-ember-1.1-free' },
   { name: 'muse-ember-1.1',        score: 41,   provider: 'openrouter',  model: 'meta/muse-ember-1.1:free' },
-  { name: 'mimo-v2.6-pro',         score: 29.9, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-pro-free' },
-  { name: 'glm-5.3-flash',         score: 27.7, provider: 'aihubmix',    model: 'coding-glm-5.3-flash-free' },
-  { name: 'mimo-v2.6-flash',       score: 26.8, provider: 'aihubmix',    model: 'xiaomi-mimo-v2.6-flash-free' },
   { name: 'nemotron-3.5-super-vl', score: 13.6, provider: 'openrouter',  model: 'nvidia/nemotron-3.5-super-vl:free' },
 ];
 
