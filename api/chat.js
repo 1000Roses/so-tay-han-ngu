@@ -429,3 +429,6 @@ export default async function handler(req, res) {
   console.error('All models failed', tried);
   return res.status(503).json({ error: 'Các model miễn phí đang bận hoặc hết lượt. Bạn thử lại sau ít phút nhé.', tried });
 }
+
+// Dùng chung với scripts/auto-models.mjs (tool tự quét và đo tốc độ model) để đo giống hệt chatbot thật.
+export { PROVIDERS, systemPrompt, userContent, callModel, sanitize, saveLogs };
