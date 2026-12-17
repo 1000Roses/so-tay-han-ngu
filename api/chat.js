@@ -18,10 +18,10 @@ const PROVIDERS = {
 // Điểm bằng nhau thì ưu tiên model của lab Trung Quốc (tiếng Trung tự nhiên hơn).
 // Model vừa lỗi/hết lượt thì tạm bỏ qua; nhà cung cấp nào chưa có key thì tự bỏ qua.
 const DEFAULT_CHAIN = [
+  // gemini-3.8-flash tạm bỏ (free tier quá tải, 503/timeout 17/12/2026).
   // Gemini free tier: khoảng 20 lượt/ngày, hết lượt (429) thì tự chuyển model sau.
   // Gemini 3.x khuyên giữ temperature mặc định; suy nghĩ tính vào token ra nên nới max_tokens.
   { name: 'gemini-4-hydrogen',     score: null, provider: 'gemini',      model: 'gemini-4-hydrogen', params: { temperature: null, max_tokens: 4096 } },
-  { name: 'gemini-3.8-flash',      score: null, provider: 'gemini',      model: 'gemini-3.8-flash', params: { temperature: null, max_tokens: 4096 } },
   { name: 'deepseek-v4.1-flash',   score: 41,   provider: 'tokenharbor', model: 'deepseek-v4.1-flash:free' },
   // Groq: 8K token/phút, 200K token/ngày mỗi model. Z.ai: tắt suy nghĩ để trả lời nhanh.
   { name: 'qwen3.8-27b',           score: null, provider: 'groq',        model: 'qwen/qwen3.8-27b' },
